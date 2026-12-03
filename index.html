@@ -1,0 +1,1986 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Desk Collection Learning Hub — Sistem Training Agent Penagihan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              850: '#10203a',
+              900: '#0b172a',
+              950: '#070f1d',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom scrollbar & smooth transitions */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-blue-100 selection:text-blue-900">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-4 right-4 z-50 transform transition-all duration-300 translate-y-[-150%] opacity-0 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-3 text-sm font-medium border border-slate-700">
+      <span id="toast-icon" class="w-5 h-5 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-xs font-bold">✓</span>
+      <span id="toast-msg">Status diperbarui</span>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:flex lg:flex-col lg:w-72 lg:fixed lg:inset-y-0 bg-navy-900 text-slate-200 border-r border-slate-800 z-30">
+      <!-- Brand Header -->
+      <div class="p-6 border-b border-slate-800/80 flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md">
+          DC
+        </div>
+        <div>
+          <h1 class="font-bold text-white text-base leading-tight">Desk Collection</h1>
+          <p class="text-xs text-blue-300 font-medium">Agent Learning Hub</p>
+        </div>
+      </div>
+
+      <!-- Progress Mini Widget in Sidebar -->
+      <div class="mx-4 mt-5 p-4 rounded-xl bg-navy-850 border border-slate-800">
+        <div class="flex items-center justify-between text-xs mb-1.5">
+          <span class="text-slate-400 font-medium">Progres Penguasaan</span>
+          <span id="sidebar-pct" class="text-emerald-400 font-bold">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="sidebar-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <p id="sidebar-subtext" class="text-[11px] text-slate-400 mt-2">0 dari 34 Objeksi dikuasai</p>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-4 py-5 space-y-1.5 overflow-y-auto">
+        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-colors text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Dashboard Utama</span>
+        </button>
+
+        <button onclick="switchTab('objections')" data-nav="objections" class="nav-btn w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-sm font-medium transition-colors text-left">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            <span>34 Handling Objection</span>
+          </div>
+          <span class="text-[11px] px-2 py-0.5 rounded-full bg-blue-500/20 text-blue-300 font-semibold">34</span>
+        </button>
+
+        <button onclick="switchTab('modules')" data-nav="modules" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-colors text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+          <span>Materi Inti Collection</span>
+        </button>
+
+        <button onclick="switchTab('quiz')" data-nav="quiz" class="nav-btn w-full flex items-center gap-3 px-3.5 py-3 rounded-xl text-sm font-medium transition-colors text-left">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+          <span>Simulasi & Kuis Mandiri</span>
+        </button>
+      </nav>
+
+      <!-- Footer Info -->
+      <div class="p-4 border-t border-slate-800/80 text-xs text-slate-400">
+        <div class="flex items-center justify-between">
+          <span>Akses 24/7 Self-Paced</span>
+          <button onclick="openResetModal()" class="text-slate-400 hover:text-rose-400 underline transition">Reset Progres</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Top Header -->
+    <header class="lg:hidden sticky top-0 z-30 bg-navy-900 text-white px-4 py-3 flex items-center justify-between shadow-md">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-extrabold text-sm">
+          DC
+        </div>
+        <div>
+          <h1 class="font-bold text-sm leading-tight">Desk Collection Hub</h1>
+          <p class="text-[11px] text-blue-300">Agent Training System</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <span id="mobile-progress-badge" class="text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2.5 py-1 rounded-full">
+          0/34 Objeksi
+        </span>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 lg:pl-72 pb-24 lg:pb-10">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
+
+        <!-- ==================== TAB 1: DASHBOARD ==================== -->
+        <section id="tab-dashboard" class="tab-section space-y-6">
+          <!-- Hero Welcome Banner -->
+          <div class="bg-gradient-to-r from-navy-900 via-navy-850 to-blue-950 rounded-2xl p-6 sm:p-8 text-white shadow-lg border border-slate-800 relative overflow-hidden">
+            <div class="relative z-10 max-w-2xl">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-200 border border-blue-400/30 mb-3">
+                Modul Pelatihan Mandiri Agent
+              </span>
+              <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mb-2">
+                Selamat Datang di Desk Collection Learning Hub
+              </h2>
+              <p class="text-slate-300 text-sm sm:text-base leading-relaxed mb-5">
+                Pelajari 34 skenario penanganan keberatan nasabah (*handling objection*), standar komunikasi persuasif, aturan kepatuhan OJK/AFPI, serta uji kesiapan Anda kapan saja dan di mana saja.
+              </p>
+              <div class="flex flex-wrap gap-3">
+                <button onclick="switchTab('objections')" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white font-semibold text-sm rounded-xl shadow transition flex items-center gap-2">
+                  <span>Mulai Belajar 34 Objection</span>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6"/></svg>
+                </button>
+                <button onclick="switchTab('quiz')" class="px-5 py-2.5 bg-white/10 hover:bg-white/15 text-white font-semibold text-sm rounded-xl border border-white/15 transition">
+                  Uji Pemahaman (Kuis)
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Global Search Bar -->
+          <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-slate-200">
+            <label for="global-search" class="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+              Pencarian Cepat Skenario Objection & Istilah Penagihan
+            </label>
+            <div class="relative">
+              <svg class="w-5 h-5 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+              <input id="global-search" type="text" oninput="handleGlobalSearch(this.value)" placeholder="Ketik kata kunci... misal: 'gajian', 'PHK', 'marah', 'PTP', 'DPD', 'salah sambung'..." class="w-full pl-11 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+            </div>
+            <!-- Live Search Results Dropdown/Box -->
+            <div id="global-search-results" class="hidden mt-3 pt-3 border-t border-slate-100 space-y-2 max-h-72 overflow-y-auto"></div>
+          </div>
+
+          <!-- Progress Metrics Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Handling Objection</span>
+                <span class="p-2 rounded-lg bg-blue-50 text-blue-600">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+                </span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="stat-obj-count" class="text-2xl font-extrabold text-slate-900">0</span>
+                <span class="text-sm text-slate-500">/ 34 dikuasai</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full mt-3 overflow-hidden">
+                <div id="stat-obj-bar" class="h-full bg-blue-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Materi Inti Selesai</span>
+                <span class="p-2 rounded-lg bg-indigo-50 text-indigo-600">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                </span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="stat-mod-count" class="text-2xl font-extrabold text-slate-900">0</span>
+                <span class="text-sm text-slate-500">/ 5 modul dibaca</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full mt-3 overflow-hidden">
+                <div id="stat-mod-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold text-slate-500 uppercase">Skor Kuis Terbaik</span>
+                <span class="p-2 rounded-lg bg-emerald-50 text-emerald-600">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="stat-quiz-score" class="text-2xl font-extrabold text-slate-900">-</span>
+                <span id="stat-quiz-label" class="text-sm text-slate-500">Belum ada riwayat</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-3">Target kelulusan training: <strong class="text-slate-600">≥ 80%</strong></p>
+            </div>
+          </div>
+
+          <!-- Quick Access Module Cards -->
+          <div>
+            <h3 class="text-base font-bold text-slate-900 mb-3">Akses Cepat Kurikulum Training</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div onclick="switchTab('objections')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-slate-200 hover:border-blue-400 hover:shadow-md transition flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0 group-hover:bg-blue-600 group-hover:text-white transition font-bold text-lg">
+                  34
+                </div>
+                <div>
+                  <h4 class="font-bold text-slate-900 group-hover:text-blue-600 transition">Katalog 34 Handling Objection</h4>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-1">Skrip respons lengkap, analisis maksud nasabah, dan mode latihan flashcard untuk 34 alasan keterlambatan bayar.</p>
+                </div>
+              </div>
+
+              <div onclick="switchTab('modules'); selectSubModule('bucket')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-slate-200 hover:border-indigo-400 hover:shadow-md transition flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <div>
+                  <h4 class="font-bold text-slate-900 group-hover:text-indigo-600 transition">Siklus Pinjaman & Bucket DPD</h4>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-1">Strategi penagihan dari Pre-Due, DPD 1-7, DPD 8-30, hingga Late Bucket sesuai tingkat risiko akun.</p>
+                </div>
+              </div>
+
+              <div onclick="switchTab('modules'); selectSubModule('callflow')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-slate-200 hover:border-amber-400 hover:shadow-md transition flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0 group-hover:bg-amber-600 group-hover:text-white transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z"/></svg>
+                </div>
+                <div>
+                  <h4 class="font-bold text-slate-900 group-hover:text-amber-600 transition">Anatomi Panggilan & Negosiasi PTP</h4>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-1">Teknik probing, empati terukur, dan rumus SMART PTP untuk mengunci komitmen pembayaran nasabah.</p>
+                </div>
+              </div>
+
+              <div onclick="switchTab('modules'); selectSubModule('compliance')" class="cursor-pointer group bg-white p-5 rounded-2xl border border-slate-200 hover:border-emerald-400 hover:shadow-md transition flex items-start gap-4">
+                <div class="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 group-hover:bg-emerald-600 group-hover:text-white transition">
+                  <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                </div>
+                <div>
+                  <h4 class="font-bold text-slate-900 group-hover:text-emerald-600 transition">SOP, Etika & Kepatuhan OJK/AFPI</h4>
+                  <p class="text-xs sm:text-sm text-slate-500 mt-1">Batasan jam telepon, larangan intimidasi/sebar data, dan aturan menghubungi kontak darurat.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 2: 34 HANDLING OBJECTION ==================== -->
+        <section id="tab-objections" class="tab-section hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">34 Handling Objection Nasabah</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Klik kartu skenario untuk melihat analisis, strategi langkah demi langkah, dan skrip respons.</p>
+            </div>
+
+            <!-- Mode Toggle: List vs Flashcard -->
+            <div class="inline-flex bg-slate-200/80 p-1 rounded-xl self-start">
+              <button id="mode-list-btn" onclick="setObjectionMode('list')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition">
+                Mode Katalog
+              </button>
+              <button id="mode-flash-btn" onclick="setObjectionMode('flashcard')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition">
+                Mode Flashcard
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter & Search Bar -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex flex-col md:flex-row gap-3">
+              <div class="relative flex-1">
+                <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <input id="obj-search" type="text" oninput="renderObjections()" placeholder="Cari nomor atau kalimat nasabah (misal: PHK, lupa, aplikasi error, gaji)..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white" />
+              </div>
+
+              <select id="obj-status-filter" onchange="renderObjections()" class="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                <option value="all">Semua Status (34)</option>
+                <option value="unlearned">Belum Dipahami</option>
+                <option value="learned">Sudah Dipahami</option>
+              </select>
+            </div>
+
+            <!-- Category Pills -->
+            <div id="category-pills" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <!-- LIST VIEW -->
+          <div id="objections-list-view">
+            <div class="flex items-center justify-between text-xs text-slate-500 mb-3 px-1">
+              <span id="obj-result-count">Menampilkan 34 skenario</span>
+              <span id="obj-learned-summary" class="font-semibold text-emerald-600">0/34 Dikuasai</span>
+            </div>
+            <div id="objections-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Cards populated by JS -->
+            </div>
+          </div>
+
+          <!-- FLASHCARD VIEW -->
+          <div id="objections-flashcard-view" class="hidden">
+            <div class="max-w-2xl mx-auto">
+              <div class="flex items-center justify-between text-xs text-slate-500 mb-3">
+                <span id="fc-counter" class="font-semibold">Kartu 1 dari 34</span>
+                <span id="fc-category" class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 font-semibold">Kategori</span>
+              </div>
+
+              <!-- Flashcard Box -->
+              <div class="bg-white rounded-2xl border border-slate-200 shadow-md overflow-hidden">
+                <div class="p-6 sm:p-8 bg-gradient-to-br from-slate-900 to-navy-850 text-white">
+                  <div class="flex items-center justify-between mb-3">
+                    <span id="fc-number" class="text-xs font-bold uppercase tracking-wider text-blue-300">OBJEKSI #01</span>
+                    <span id="fc-status-pill" class="text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200">Belum Dipahami</span>
+                  </div>
+                  <p class="text-xs text-slate-400 mb-1">Nasabah berkata:</p>
+                  <h3 id="fc-title" class="text-lg sm:text-xl font-bold leading-snug">"..."</h3>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                  <div id="fc-hidden-prompt" class="text-center py-6">
+                    <p class="text-sm text-slate-500 mb-4">Coba susun respons Anda secara lisan terlebih dahulu sebelum membuka kunci jawaban.</p>
+                    <button onclick="revealFlashcard()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-sm font-semibold rounded-xl shadow transition">
+                      Lihat Analisis & Skrip Respons
+                    </button>
+                  </div>
+
+                  <div id="fc-answer" class="hidden space-y-4">
+                    <div>
+                      <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Akar Masalah / Maksud Nasabah</span>
+                      <p id="fc-intent" class="text-sm text-slate-700 mt-1"></p>
+                    </div>
+                    <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200">
+                      <span class="text-xs font-bold uppercase tracking-wider text-emerald-700">Contoh Skrip Respons Agent</span>
+                      <p id="fc-script" class="text-sm text-slate-800 font-medium mt-1 italic"></p>
+                    </div>
+                    <div>
+                      <span class="text-xs font-bold uppercase tracking-wider text-rose-600">Hindari (Don't)</span>
+                      <p id="fc-dont" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
+                  <div class="flex items-center gap-2">
+                    <button onclick="prevFlashcard()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+                      ← Sebelumnya
+                    </button>
+                    <button onclick="nextFlashcard()" class="px-3.5 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+                      Berikutnya →
+                    </button>
+                  </div>
+
+                  <button id="fc-toggle-learned" onclick="toggleCurrentFlashcardLearned()" class="px-4 py-2 rounded-xl text-xs font-semibold transition">
+                    Tandai Sudah Dipahami
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== TAB 3: MATERI INTI COLLECTION ==================== -->
+        <section id="tab-modules" class="tab-section hidden space-y-5">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Materi Inti Operasional Desk Collection</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Panduan wajib yang harus dikuasai setiap agent sebelum melakukan aktivitas penagihan.</p>
+          </div>
+
+          <!-- Sub-Module Navigation Pills -->
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <button onclick="selectSubModule('bucket')" data-submod="bucket" class="submod-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+              1. Siklus & Bucket DPD
+            </button>
+            <button onclick="selectSubModule('callflow')" data-submod="callflow" class="submod-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+              2. Anatomi Panggilan
+            </button>
+            <button onclick="selectSubModule('ptp')" data-submod="ptp" class="submod-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+              3. Negosiasi & SMART PTP
+            </button>
+            <button onclick="selectSubModule('compliance')" data-submod="compliance" class="submod-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+              4. SOP, Etika & OJK/AFPI
+            </button>
+            <button onclick="selectSubModule('glossary')" data-submod="glossary" class="submod-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition">
+              5. Glosarium Istilah
+            </button>
+          </div>
+
+          <!-- Sub-module Container -->
+          <div id="submodule-content" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+        <!-- ==================== TAB 4: SIMULASI & KUIS MANDIRI ==================== -->
+        <section id="tab-quiz" class="tab-section hidden space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900">Simulasi & Kuis Evaluasi Agent</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Uji pemahaman Anda dalam menangani studi kasus nasabah dan kepatuhan SOP.</p>
+            </div>
+            <button onclick="startQuiz()" class="self-start px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              Ulangi Kuis Dari Awal
+            </button>
+          </div>
+
+          <div id="quiz-container" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-8">
+            <!-- Rendered by JS -->
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="lg:hidden fixed bottom-0 inset-x-0 bg-white border-t border-slate-200 z-30 px-2 py-1.5 flex items-center justify-around shadow-[0_-4px_12px_rgba(0,0,0,0.04)]">
+      <button onclick="switchTab('dashboard')" data-nav="dashboard" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        <span>Beranda</span>
+      </button>
+      <button onclick="switchTab('objections')" data-nav="objections" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+        <span>34 Objeksi</span>
+      </button>
+      <button onclick="switchTab('modules')" data-nav="modules" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+        <span>Materi</span>
+      </button>
+      <button onclick="switchTab('quiz')" data-nav="quiz" class="mob-nav-btn flex flex-col items-center justify-center py-1.5 px-3 rounded-xl text-[11px] font-semibold transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <span>Kuis</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ==================== MODAL DETAIL OBJECTION ==================== -->
+  <div id="objection-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-200 overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-navy-900 text-white flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <span id="modal-num" class="px-2.5 py-1 rounded-lg bg-blue-600 text-xs font-bold">#01</span>
+          <span id="modal-cat" class="text-xs text-blue-300 font-medium">Kategori</span>
+        </div>
+        <button onclick="closeObjectionModal()" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center text-white transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-5">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Pernyataan / Keberatan Nasabah</span>
+          <h3 id="modal-title" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1"></h3>
+        </div>
+
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Akar Masalah & Maksud Nasabah</h4>
+          <p id="modal-intent" class="text-sm text-slate-700 leading-relaxed"></p>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-blue-700 mb-2">Langkah Penanganan (Action Plan)</h4>
+          <ol id="modal-steps" class="space-y-2 text-sm text-slate-700 list-decimal list-inside">
+            <!-- Populated by JS -->
+          </ol>
+        </div>
+
+        <div class="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200 relative">
+          <div class="flex items-center justify-between mb-1.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-emerald-800">Contoh Skrip Respons Agent</h4>
+            <button onclick="copyModalScript()" class="text-xs font-semibold text-emerald-700 hover:text-emerald-900 bg-white px-2.5 py-1 rounded-lg border border-emerald-200 shadow-2xs transition">
+              Salin Skrip
+            </button>
+          </div>
+          <p id="modal-script" class="text-sm text-slate-800 font-medium leading-relaxed italic"></p>
+        </div>
+
+        <div class="p-4 rounded-xl bg-rose-50/70 border border-rose-200">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-rose-700 mb-1">Hal yang Wajib Dihindari (Don't)</h4>
+          <p id="modal-dont" class="text-xs sm:text-sm text-rose-900 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-3">
+        <button onclick="closeObjectionModal()" class="px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-100 text-xs font-semibold text-slate-700">
+          Tutup
+        </button>
+        <button id="modal-learn-btn" onclick="toggleModalLearned()" class="px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-sm">
+          Tandai Sudah Dipahami
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL KONFIRMASI RESET ==================== -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Reset Semua Progres Belajar?</h3>
+      <p class="text-sm text-slate-600 mt-2">Seluruh tanda objection yang sudah dipahami, modul terbaca, dan riwayat skor kuis akan dihapus dari perangkat ini.</p>
+      <div class="mt-5 flex justify-end gap-2.5">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-xs font-semibold text-slate-700 hover:bg-slate-50">Batal</button>
+        <button onclick="confirmResetProgress()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold">Ya, Reset Progres</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // DATA LENGKAP: 34 HANDLING OBJECTION NASABAH DESK COLLECTION
+    // =========================================================================
+    const OBJECTIONS_DATA = [
+      {
+        id: 1,
+        category: "Kendala Keuangan & Gaji",
+        title: "Gajian saya masih minggu depan, sekarang belum pegang uang sama sekali.",
+        intent: "Nasabah memiliki sumber penghasilan tetap namun siklus gajiannya berbeda dengan tanggal jatuh tempo, atau sedang menguji apakah bisa menunda tanpa komitmen tanggal pasti.",
+        steps: [
+          "Validasi kondisi nasabah dengan nada tenang dan empatik.",
+          "Tanyakan tanggal pasti gajian dan estimasi nominal yang bisa dibayarkan.",
+          "Informasikan konsekuensi denda harian/keterlambatan agar nasabah termotivasi menyicil lebih awal jika ada dana talangan.",
+          "Kunci janji bayar (PTP) tepat di tanggal gajian tersebut."
+        ],
+        script: "Baik Pak/Bu, saya pahami tanggal gajiannya baru minggu depan. Untuk pencatatan di sistem kami, gajian Bapak/Ibu tepatnya jatuh di tanggal berapa ya, dan apakah di tanggal tersebut langsung dibayarkan penuh beserta dendanya?",
+        dont: "Jangan menyetujui penundaan secara menggantung ('ya sudah nanti kalau gajian bayar ya') tanpa mengunci tanggal dan nominal."
+      },
+      {
+        id: 2,
+        category: "Kendala Keuangan & Gaji",
+        title: "Saya baru saja terkena PHK / dirumahkan dari kantor, belum ada pemasukan.",
+        intent: "Nasabah kehilangan sumber pendapatan utama sehingga mengalami tekanan finansial dan psikologis.",
+        steps: [
+          "Tunjukkan empati yang tulus atas musibah PHK yang dialami nasabah.",
+          "Gali sumber dana alternatif (pesangon, tabungan darurat, usaha sampingan, atau bantuan pasangan/keluarga).",
+          "Arahkan pembayaran bertahap/parsial (jika kebijakan produk mengizinkan) agar tagihan tidak semakin membengkak."
+        ],
+        script: "Turut prihatin atas kondisi PHK yang Bapak/Ibu alami. Kami tetap ingin membantu mencarikan jalan keluar terbaik agar tagihan ini tidak terus bertambah. Saat ini apakah ada dana pesangon atau bantuan keluarga yang bisa dialokasikan sebagian terlebih dahulu hari ini?",
+        dont: "Jangan bersikap tidak peduli atau menyalahkan nasabah karena tidak punya persiapan dana."
+      },
+      {
+        id: 3,
+        category: "Kendala Keuangan & Gaji",
+        title: "Dagangan atau usaha saya lagi sepi banget bulan ini, modal saja belum balik.",
+        intent: "Arus kas nasabah wirausaha bersifat harian/fluktuatif dan sedang mengalami penurunan omzet.",
+        steps: [
+          "Apresiasi keterbukaan nasabah mengenai kondisi usahanya.",
+          "Ubah pola pikir dari pembayaran sekaligus menjadi penyisihan omzet harian.",
+          "Tanyakan rata-rata pemasukan harian saat ini dan sepakati jadwal pembayaran bertahap."
+        ],
+        script: "Saya paham kondisi usaha memang ada pasang surutnya Pak/Bu. Daripada menunggu terkumpul banyak sekaligus sementara denda berjalan, bagaimana jika mulai hari ini disisihkan dari omzet harian agar bisa masuk pembayaran bertahap di tanggal yang kita sepakati?",
+        dont: "Jangan memaksa nasabah menutup usahanya atau melontarkan kalimat meremehkan."
+      },
+      {
+        id: 4,
+        category: "Kendala Keuangan & Gaji",
+        title: "Uang saya habis untuk biaya rumah sakit / anggota keluarga sedang sakit keras.",
+        intent: "Nasabah menghadapi kebutuhan darurat medis yang menjadi prioritas utama keluarga.",
+        steps: [
+          "Sampaikan doa dan empati secara tulus terlebih dahulu sebelum masuk ke topik tagihan.",
+          "Berikan jeda sejenak agar nasabah merasa dihargai sebagai manusia.",
+          "Tanyakan kapan kondisi keluarga mulai stabil dan ketersediaan dana cadangan untuk penyelesaian tagihan."
+        ],
+        script: "Semoga keluarga Bapak/Ibu lekas diberikan kesembuhan. Saya mengerti biaya pengobatan pasti menjadi prioritas utama saat ini. Untuk membantu pencatatan kami agar tidak terus menelepon di waktu yang kurang tepat, kira-kira kapan Bapak/Ibu bisa mulai menyisihkan dana untuk tagihan ini?",
+        dont: "Jangan langsung menagih secara kaku tepat setelah nasabah menyebut musibah sakit/duka."
+      },
+      {
+        id: 5,
+        category: "Kendala Keuangan & Gaji",
+        title: "Gaji saya bulan ini dipotong perusahaan karena target tidak tercapai / absensi.",
+        intent: "Penghasilan nasabah berkurang dari biasanya sehingga tidak cukup menutup seluruh kewajiban bulanan.",
+        steps: [
+          "Konfirmasi berapa sisa gaji yang diterima nasabah bulan ini.",
+          "Bantu nasabah memprioritaskan pembayaran minimal/parsial untuk menahan laju denda.",
+          "Jadwalkan pelunasan sisa tagihan pada siklus pemasukan berikutnya."
+        ],
+        script: "Baik Pak/Bu, terima kasih sudah menginformasikan kondisi pemotongan gaji tersebut. Dari gaji yang diterima bulan ini, berapa nominal maksimal yang bisa dialokasikan hari ini agar status keterlambatan tidak semakin memburuk?",
+        dont: "Jangan berdebat soal kebijakan perusahaan tempat nasabah bekerja."
+      },
+      {
+        id: 6,
+        category: "Kendala Keuangan & Gaji",
+        title: "Saya masih menunggu pembayaran proyek / klien yang belum cair juga.",
+        intent: "Nasabah memiliki piutang dari pihak ketiga dan menjadikannya alasan menunda kewajiban.",
+        steps: [
+          "Jelaskan bahwa kontrak pinjaman nasabah adalah tanggung jawab pribadi kepada perusahaan, bukan kepada klien nasabah.",
+          "Tanyakan estimasi pencairan proyek tersebut.",
+          "Minta nasabah menyiapkan rencana cadangan (Plan B) jika klien kembali menunda pembayaran."
+        ],
+        script: "Kami berharap proyek Bapak/Ibu segera cair. Namun mengingat tagihan ini tercatat atas nama pribadi dan dendanya berjalan setiap hari, bagaimana rencana cadangan Bapak/Ibu untuk melakukan pembayaran awal sebelum dana proyek tersebut cair?",
+        dont: "Jangan membiarkan nasabah melempar tanggung jawab sepenuhnya kepada pihak ketiga tanpa batas waktu."
+      },
+      {
+        id: 7,
+        category: "Kendala Keuangan & Gaji",
+        title: "Banyak tagihan di aplikasi/bank lain yang juga jatuh tempo bersamaan.",
+        intent: "Nasabah mengalami gali lubang tutup lubang dan bingung menentukan prioritas pembayaran.",
+        steps: [
+          "Edukasi nasabah mengenai dampak skor kredit (SLIK OJK / Fintech Data Center) jika menunggak.",
+          "Jelaskan keuntungan menyelesaikan tagihan di tempat Anda lebih dulu (misal: limit terjaga atau denda lebih terkendali).",
+          "Minta komitmen nominal yang realistis untuk dibayarkan hari ini."
+        ],
+        script: "Justru karena ada beberapa kewajiban bersamaan Pak/Bu, sangat penting menjaga riwayat kredit agar tidak tercatat menunggak di sistem pusat. Mari kita selesaikan tagihan di sini lebih dulu agar beban Bapak/Ibu berkurang satu. Hari ini bisa dibayarkan berapa terlebih dahulu?",
+        dont: "Jangan menjelek-jelekkan institusi keuangan atau aplikasi pinjaman kompetitor."
+      },
+      {
+        id: 8,
+        category: "Kendala Keuangan & Gaji",
+        title: "Sekarang saya sedang menganggur dan baru melamar-lamar kerja.",
+        intent: "Nasabah tidak memiliki arus kas tetap namun memiliki waktu luang yang bisa dimanfaatkan untuk pekerjaan lepas.",
+        steps: [
+          "Berikan dorongan positif tanpa menggurui.",
+          "Gali dukungan dari pasangan, orang tua, atau aset kecil yang bisa diuangkan sementara.",
+          "Tetapkan tanggal follow-up yang jelas untuk memantau perkembangan."
+        ],
+        script: "Semoga proses lamaran kerjanya segera membuahkan hasil Pak/Bu. Sambil menunggu panggilan kerja, apakah ada dukungan dari keluarga atau dana cadangan yang bisa digunakan untuk mencicil tagihan ini agar riwayat kredit Bapak/Ibu tetap aman saat melamar kerja nanti?",
+        dont: "Jangan merendahkan status pengangguran nasabah atau melontarkan sindiran."
+      },
+      {
+        id: 9,
+        category: "Penolakan & Emosi",
+        title: "Jangan telepon saya terus! Saya sedang bekerja / rapat, sangat mengganggu!",
+        intent: "Nasabah merasa terganggu oleh frekuensi panggilan atau dihubungi pada jam sibuk kerja.",
+        steps: [
+          "Segera minta maaf atas ketidaknyamanan waktu panggilan.",
+          "Sampaikan tujuan panggilan secara singkat, padat, dan langsung ke inti.",
+          "Tanyakan jam luang nasabah untuk dihubungi kembali jika memang tidak bisa bicara sekarang."
+        ],
+        script: "Mohon maaf mengganggu aktivitas kerja Bapak/Ibu. Saya sampaikan singkat saja 30 detik mengenai tagihan jatuh tempo hari ini. Pukul berapa jam istirahat Bapak/Ibu agar kami bisa konfirmasi kembali pembayaran hari ini?",
+        dont: "Jangan terpancing emosi atau beradu argumen soal tugas Anda menelepon nasabah."
+      },
+      {
+        id: 10,
+        category: "Penolakan & Emosi",
+        title: "Saya tidak mau bayar! Bunga dan dendanya mencekik, tidak masuk akal!",
+        intent: "Nasabah emosional terhadap akumulasi denda keterlambatan dan menolak kewajiban pokok.",
+        steps: [
+          "Biarkan nasabah meluapkan keluhannya sejenak tanpa memotong pembicaraan.",
+          "Ingatkan secara tenang bahwa rincian bunga dan denda telah disetujui secara digital saat pengajuan awal.",
+          "Arahkan fokus pada penyelesaian kewajiban agar denda berhenti berjalan (atau tawarkan program keringanan jika tersedia sesuai SOP)."
+        ],
+        script: "Saya mengerti Bapak/Ibu keberatan dengan akumulasi dendanya. Perlu kami sampaikan bahwa ketentuan tersebut sesuai perjanjian awal saat pencairan, dan denda otomatis berhenti jika pembayaran masuk. Mari kita selesaikan agar tidak semakin bertambah, hari ini bisa dibayarkan pokoknya dulu Pak/Bu?",
+        dont: "Jangan membentak balik atau menyalahkan kebodohan nasabah karena tidak membaca kontrak."
+      },
+      {
+        id: 11,
+        category: "Penolakan & Emosi",
+        title: "Kalau kalian terus menagih, saya akan laporkan ke OJK / Polisi / Media!",
+        intent: "Nasabah menggunakan ancaman hukum untuk membuat agent takut dan menghentikan penagihan.",
+        steps: [
+          "Tetap tenang, percaya diri, dan profesional karena Anda bekerja sesuai koridor hukum.",
+          "Tegaskan bahwa perusahaan terdaftar/diawasi regulator dan panggilan ini merupakan prosedur resmi pengingat kewajiban.",
+          "Arahkan kembali pembicaraan ke solusi pembayaran."
+        ],
+        script: "Silakan Pak/Bu, operasional kami berjalan sesuai prosedur dan regulasi yang berlaku, serta seluruh percakapan ini terekam resmi. Tujuan kami menghubungi hanya untuk membantu penyelesaian kewajiban Bapak/Ibu secara baik-baik. Kapan rencana pembayaran dapat dilakukan?",
+        dont: "Jangan panik, jangan menantang balik secara kasar, dan jangan melanggar SOP komunikasi."
+      },
+      {
+        id: 12,
+        category: "Penolakan & Emosi",
+        title: "Pinjaman online itu haram / riba, saya cuma mau bayar pokoknya saja!",
+        intent: "Nasabah menggunakan alasan prinsip/keyakinan untuk menghindari biaya layanan/bunga yang sudah disepakati.",
+        steps: [
+          "Hormati pandangan pribadi nasabah tanpa berdebat soal hukum agama.",
+          "Tekankan aspek amanah/janji kontrak yang telah disepakati di awal saat dana diterima penuh.",
+          "Cek apakah ada kebijakan khusus dari perusahaan terkait pelunasan pokok; jika tidak ada, jelaskan kewajiban sesuai sistem."
+        ],
+        script: "Kami sangat menghormati prinsip Bapak/Ibu. Di sisi lain, saat dana dicairkan ke rekening Bapak/Ibu, terdapat akad kesepakatan nominal pengembalian yang tercatat di sistem. Untuk membantu penyelesaian hari ini, apakah Bapak/Ibu siap membayarkan pokoknya terlebih dahulu sekarang?",
+        dont: "Jangan berdebat tentang tafsir agama atau menghakimi nasabah."
+      },
+      {
+        id: 13,
+        category: "Penolakan & Emosi",
+        title: "Saya sudah pasrah, silakan saja kalau mau masukkan nama saya ke daftar hitam (blacklist)!",
+        intent: "Nasabah merasa putus asa atau menganggap remeh dampak riwayat kredit buruk.",
+        steps: [
+          "Edukasi dampak jangka panjang riwayat kredit buruk secara objektif (sulit KPR, kredit kendaraan, bahkan seleksi kerja tertentu).",
+          "Tunjukkan bahwa masalah ini masih sangat bisa diperbaiki jika mulai dicicil sekarang.",
+          "Tawarkan langkah awal yang ringan agar nasabah kembali merasa punya kendali."
+        ],
+        script: "Sangat disayangkan jika riwayat kredit Bapak/Ibu rusak permanen, karena ke depannya akan menyulitkan pengajuan fasilitas perbankan maupun keperluan administrasi lainnya. Mumpung masih bisa diperbaiki, mari kita mulai dari nominal yang Bapak/Ibu sanggupi hari ini.",
+        dont: "Jangan mengancam akan menyebarkan data nasabah ke media sosial atau kontak ponsel."
+      },
+      {
+        id: 14,
+        category: "Penolakan & Emosi",
+        title: "Saya tidak takut! Coba saja datang ke rumah saya kalau berani!",
+        intent: "Nasabah bersikap defensif/agresif untuk memprovokasi agent.",
+        steps: [
+          "Jangan terpancing emosi; turunkan intonasi suara agar tetap berwibawa.",
+          "Jelaskan bahwa penyelesaian melalui telepon jauh lebih nyaman dan menjaga privasi nasabah dibanding kunjungan lapangan.",
+          "Kembalikan fokus ke tanggal kesanggupan bayar."
+        ],
+        script: "Tujuan kami menghubungi melalui telepon justru agar penyelesaian ini bisa dibicarakan secara pribadi dan nyaman tanpa perlu merepotkan Bapak/Ibu di rumah. Jadi agar tidak berlarut-larut, kapan Bapak/Ibu bisa melakukan pembayaran?",
+        dont: "Jangan pernah melontarkan ancaman fisik atau intimidasi."
+      },
+      {
+        id: 15,
+        category: "Penolakan & Emosi",
+        title: "Kenapa nada bicara Anda ketus sekali? Saya tidak suka cara Anda menagih!",
+        intent: "Nasabah tersinggung dengan intonasi agent atau melampiaskan stresnya pada sikap agent.",
+        steps: [
+          "Segera minta maaf dengan tulus tanpa membela diri berlebihan.",
+          "Perbaiki nada bicara menjadi lebih hangat, ramah, dan terukur.",
+          "Lanjutkan percakapan secara profesional menuju solusi."
+        ],
+        script: "Mohon maaf sekali jika penyampaian saya terdengar kurang berkenan di hati Bapak/Ibu, tidak ada maksud sama sekali untuk bersikap kurang sopan. Saya ingin membantu mencarikan solusi terbaik untuk tagihan Bapak/Ibu hari ini.",
+        dont: "Jangan menyalahkan nasabah ('Bapak/Ibu yang sensitif') atau menutup telepon secara sepihak."
+      },
+      {
+        id: 16,
+        category: "Janji Bayar & Negosiasi",
+        title: "Iya nanti pasti saya bayar kalau sudah ada rezeki, doakan saja.",
+        intent: "Nasabah memberikan jawaban normatif/mengambang agar telepon cepat ditutup tanpa komitmen nyata.",
+        steps: [
+          "Aamiinkan doa nasabah dengan sopan.",
+          "Jelaskan bahwa sistem membutuhkan kepastian tanggal dan nominal (bukan janji terbuka).",
+          "Bantu nasabah mempersempit pilihan waktu (misal: besok atau lusa)."
+        ],
+        script: "Aamiin, semoga rezekinya dilancarkan Pak/Bu. Namun di sistem kami tidak bisa diinput tanpa tanggal pasti. Menurut perkiraan Bapak/Ibu, dana tersebut paling realistis masuk di tanggal berapa dan sekitar berapa nominalnya?",
+        dont: "Jangan menerima 'kalau ada rezeki' sebagai PTP yang sah."
+      },
+      {
+        id: 17,
+        category: "Janji Bayar & Negosiasi",
+        title: "Kemarin saya memang janji bayar hari ini, tapi ternyata uangnya terpakai mendadak.",
+        intent: "Nasabah mengalami Broken PTP (ingkar janji bayar) karena pengelolaan kas yang kurang disiplin.",
+        steps: [
+          "Ingatkan secara sopan namun tegas mengenai komitmen sebelumnya.",
+          "Gali penyebab pasti melesetnya janji dan pastikan tidak terulang.",
+          "Minta bukti keseriusan berupa pembayaran sebagian hari ini sebelum menjadwalkan ulang sisanya."
+        ],
+        script: "Baik Pak/Bu, tercatat memang hari ini adalah jadwal komitmen Bapak/Ibu sebelumnya. Agar catatan kepercayaan Bapak/Ibu tetap terjaga di sistem kami, berapa nominal yang bisa langsung ditransfer hari ini sebagai tanda komitmen sebelum pelunasan sisanya?",
+        dont: "Jangan memaki nasabah dengan sebutan 'pembohong' atau 'tidak punya integritas'."
+      },
+      {
+        id: 18,
+        category: "Janji Bayar & Negosiasi",
+        title: "Bisa tidak dendanya dihapuskan semua? Kalau dihapus, hari ini saya lunasi pokoknya.",
+        intent: "Nasabah melakukan tawar-menawar untuk mendapatkan diskon/waiver sebelum membayar.",
+        steps: [
+          "Apresiasi niat baik nasabah untuk melunasi hari ini.",
+          "Cek ketentuan SOP program keringanan/waiver yang berlaku pada bucket akun nasabah.",
+          "Jika memenuhi syarat, ajukan sesuai prosedur; jika belum memenuhi syarat, jelaskan aturannya dengan transparan."
+        ],
+        script: "Kami sangat mengapresiasi niat baik Bapak/Ibu untuk melunasi hari ini. Saya cek terlebih dahulu di sistem apakah akun Bapak/Ibu sudah memenuhi kriteria program pengurangan denda. Jika disetujui, apakah Bapak/Ibu siap melakukan transfer dalam 2 jam ke depan?",
+        dont: "Jangan menjanjikan penghapusan denda di luar wewenang atau SOP perusahaan."
+      },
+      {
+        id: 19,
+        category: "Janji Bayar & Negosiasi",
+        title: "Saya sanggupnya nyicil Rp50.000 atau Rp100.000 dulu setiap minggu, boleh?",
+        intent: "Nasabah memiliki itikad baik membayar namun kemampuan finansialnya sangat terbatas.",
+        steps: [
+          "Hargai itikad baik nasabah yang mau mencicil daripada menghindar.",
+          "Periksa kebijakan minimal pembayaran parsial di sistem.",
+          "Sepakati jadwal cicilan rutin dan ingatkan bahwa denda tetap mengacu pada sisa tagihan berjalan."
+        ],
+        script: "Terima kasih atas itikad baik Bapak/Ibu untuk tetap mencicil. Pembayaran bertahap sangat membantu mengurangi pokok tagihan. Mari kita jadwalkan pembayaran pertama hari ini sebesar Rp100.000, lalu cicilan berikutnya setiap hari Jumat ya Pak/Bu?",
+        dont: "Jangan meremehkan nominal kecil yang ditawarkan nasabah."
+      },
+      {
+        id: 20,
+        category: "Janji Bayar & Negosiasi",
+        title: "Tolong ajukan restrukturisasi / perpanjangan tenor pinjaman saya.",
+        intent: "Nasabah meminta perubahan struktur cicilan karena tidak sanggup mengikuti jadwal awal.",
+        steps: [
+          "Catat permohonan restrukturisasi nasabah.",
+          "Jelaskan syarat dan ketentuan pengajuan restrukturisasi sesuai kebijakan perusahaan (misal: dokumen pendukung atau pembayaran awal).",
+          "Pastikan nasabah memahami bahwa permohonan tetap melalui proses verifikasi tim terkait."
+        ],
+        script: "Baik Pak/Bu, permohonan penyesuaian tenor akan kami catat untuk diteruskan ke tim analis. Sebagai syarat awal pengajuan dan menunjukkan itikad baik, nasabah diharapkan melakukan pembayaran awal terlebih dahulu. Kapan Bapak/Ibu siap melakukannya?",
+        dont: "Jangan menjanjikan restrukturisasi pasti disetujui jika keputusan ada di tim lain."
+      },
+      {
+        id: 21,
+        category: "Janji Bayar & Negosiasi",
+        title: "Nanti sore saya transfer, tapi tidak usah ditelepon lagi ya hari ini.",
+        intent: "Nasabah memberikan PTP sameday (hari yang sama) namun meminta tidak di-follow up.",
+        steps: [
+          "Kunci jam batas maksimal transfer sore tersebut (misal: sebelum pukul 17.00 WIB).",
+          "Minta nasabah mengirimkan bukti transfer jika memungkinkan.",
+          "Sampaikan bahwa tim tidak akan menelepon sebelum jam yang disepakati, namun akan konfirmasi ulang jika lewat dari jam tersebut."
+        ],
+        script: "Baik Pak/Bu, saya catat komitmen pembayaran hari ini maksimal pukul 17.00 WIB. Selama belum melewati pukul 17.00, kami tidak akan menghubungi Bapak/Ibu kembali. Namun jika lewat dari jam tersebut belum masuk, izin kami konfirmasi ulang ya.",
+        dont: "Jangan lupa mencatat jam batas PTP di sistem CRM."
+      },
+      {
+        id: 22,
+        category: "Verifikasi & Kontak Darurat",
+        title: "Bukan saya yang pakai uangnya! KTP saya dipinjam teman / saudara untuk pengajuan.",
+        intent: "Terjadi praktik pinjam nama (Joki/Topengan) di mana nasabah terdaftar merasa tidak menikmati dana.",
+        steps: [
+          "Sampaikan empati atas situasi yang dialami nasabah.",
+          "Jelaskan secara tegas namun sopan bahwa secara hukum dan sistem, pemilik KTP & rekening penerima adalah penanggung jawab sah.",
+          "Sarankan nasabah segera menagih pihak yang memakai dana tersebut sambil tetap menyelesaikan kewajiban tepat waktu."
+        ],
+        script: "Saya paham situasinya cukup berat Pak/Bu karena dananya dipakai pihak lain. Namun secara administrasi dan hukum, perjanjian kredit tercatat sah atas identitas Bapak/Ibu. Sebaiknya Bapak/Ibu segera berkoordinasi dengan teman/saudara tersebut agar riwayat kredit Bapak/Ibu tidak rusak.",
+        dont: "Jangan mengalihkan penagihan langsung ke teman nasabah jika tidak terdaftar sebagai penjamin sah."
+      },
+      {
+        id: 23,
+        category: "Verifikasi & Kontak Darurat",
+        title: "Saya tidak pernah merasa mengajukan pinjaman di aplikasi ini! Data saya disalahgunakan!",
+        intent: "Nasabah mengklaim adanya indikasi penipuan/pencurian identitas (Fraud).",
+        steps: [
+          "Tanggapi laporan dugaan penyalahgunaan data secara serius dan profesional.",
+          "Lakukan verifikasi data dasar (tanggal pencairan, nama bank penerima dana) tanpa membocorkan data sensitif secara ceroboh.",
+          "Arahkan nasabah membuat laporan resmi ke Customer Service / kanal pengaduan fraud dengan melampirkan bukti pendukung (seperti mutasi rekening/surat kepolisian) sesuai SOP."
+        ],
+        script: "Terima kasih atas informasinya Pak/Bu. Jika Bapak/Ibu merasa tidak pernah mengajukan dan tidak menerima pencairan dana, silakan segera ajukan laporan pengaduan resmi melalui email CS kami beserta bukti pendukung agar tim investigasi dapat memproses dan membekukan status penagihan sementara.",
+        dont: "Jangan memaksa nasabah membayar jika terindikasi kuat kasus pencurian identitas; segera eskalasi sesuai SOP Fraud."
+      },
+      {
+        id: 24,
+        category: "Verifikasi & Kontak Darurat",
+        title: "Salah sambung! Saya tidak kenal dengan orang yang Anda cari, nomor ini baru saya beli.",
+        intent: "Nomor ponsel nasabah sudah hangus dan didaur ulang (recycle) oleh operator seluler, atau pihak ketiga berbohong.",
+        steps: [
+          "Minta maaf telah menghubungi nomor yang salah.",
+          "Lakukan verifikasi ringan (tanyakan sejak kapan nomor digunakan) tanpa menyebutkan nominal utang nasabah (jaga kerahasiaan data).",
+          "Tandai nomor sebagai 'Wrong Number / Recycled' di sistem untuk dilakukan skip tracing."
+        ],
+        script: "Mohon maaf atas ketidaknyamanannya Bapak/Ibu jika nomor ini baru digunakan dan tidak mengenal nama tersebut. Kami akan segera memperbarui data kami agar nomor Bapak/Ibu tidak terhubung lagi. Terima kasih waktunya.",
+        dont: "JANGAN PERNAH menyebutkan jumlah pinjaman atau status tunggakan kepada orang yang mengaku salah sambung (pelanggaran privasi data)."
+      },
+      {
+        id: 25,
+        category: "Verifikasi & Kontak Darurat",
+        title: "Saya memang kontak daruratnya, tapi saya tidak tahu dia di mana dan jangan hubungi saya lagi!",
+        intent: "Pihak kontak darurat (Emergency Contact) keberatan dihubungi karena tidak merasa berutang.",
+        steps: [
+          "Sampaikan dengan sopan bahwa Anda hanya meminta bantuan menitipkan pesan agar nasabah menghubungi perusahaan.",
+          "Jangan pernah membocorkan detail utang atau meminta kontak darurat membayar tagihan nasabah.",
+          "Jika kontak darurat menolak keras dan meminta nomornya dihapus, catat di sistem sesuai aturan OJK/AFPI."
+        ],
+        script: "Mohon maaf mengganggu Bapak/Ibu. Kami menghubungi karena nomor Bapak/Ibu dicantumkan sebagai kontak darurat untuk membantu menyambungkan komunikasi saja, bukan untuk menagih Bapak/Ibu. Jika berkenan, mohon bantu sampaikan agar beliau menghubungi kantor kami. Terima kasih.",
+        dont: "Dilarang keras menagih utang kepada kontak darurat atau menghubunginya berulang kali secara mengganggu."
+      },
+      {
+        id: 26,
+        category: "Verifikasi & Kontak Darurat",
+        title: "HP nasabah sedang saya pegang (istri/suami/orang tua), orangnya lagi kerja di luar kota.",
+        intent: "Panggilan dijawab oleh keluarga inti nasabah (Third Party Contact).",
+        steps: [
+          "Jaga kerahasiaan informasi finansial nasabah sebelum memastikan izin/keterbukaan.",
+          "Titipkan pesan agar nasabah segera menghubungi balik nomor resmi perusahaan atau membuka aplikasi.",
+          "Tanyakan jam berapa nasabah biasanya bisa dihubungi langsung."
+        ],
+        script: "Baik Bapak/Ibu, terima kasih sudah mengangkat teleponnya. Mohon bantu sampaikan pesan kepada beliau untuk segera menghubungi tim layanan kami hari ini terkait administrasi akunnya. Pukul berapa biasanya beliau bisa dihubungi langsung?",
+        dont: "Jangan membeberkan detail pinjaman kepada anggota keluarga tanpa persetujuan nasabah."
+      },
+      {
+        id: 27,
+        category: "Verifikasi & Kontak Darurat",
+        title: "Nasabah yang bersangkutan sudah meninggal dunia beberapa minggu lalu.",
+        intent: "Nasabah telah wafat sehingga penagihan reguler harus dihentikan dan dialihkan ke prosedur khusus.",
+        steps: [
+          "Sampaikan ucapan belasungkawa yang tulus dan sopan kepada keluarga.",
+          "Hentikan nada penagihan seketika.",
+          "Informasikan prosedur pengajuan penghapusan/klaim asuransi (melampirkan surat keterangan kematian) melalui kanal resmi perusahaan."
+        ],
+        script: "Innalillahi wa inna ilaihi raji'un / Turut berduka cita yang sedalam-dalamnya atas kepergian almarhum/almarhumah. Kami akan menghentikan panggilan penagihan ini. Jika keluarga sudah siap, mohon bantu kirimkan foto surat kematian ke layanan CS kami untuk proses penutupan akun.",
+        dont: "Jangan menagih utang kepada keluarga yang sedang berduka saat itu juga."
+      },
+      {
+        id: 28,
+        category: "Verifikasi & Kontak Darurat",
+        title: "Saya lagi di luar negeri / di kapal laut / di pedalaman, susah sinyal dan akses bank.",
+        intent: "Nasabah mengalami kendala geografis atau akses perbankan terbatas.",
+        steps: [
+          "Konfirmasi negara/lokasi nasabah dan metode pembayaran yang masih bisa diakses (mobile banking, internet banking, atau titip transfer keluarga di Indonesia).",
+          "Berikan panduan kode Virtual Account secara jelas melalui WhatsApp/SMS resmi.",
+          "Sepakati waktu pembayaran sesuai zona waktu setempat."
+        ],
+        script: "Baik Pak/Bu, meski sedang bertugas di luar negeri, pembayaran tetap dapat dilakukan melalui mobile banking atau dibantu transfer oleh keluarga di Indonesia menggunakan nomor Virtual Account yang sama. Kapan sekiranya transaksi bisa diproses?",
+        dont: "Jangan menganggap nasabah di luar negeri pasti kabur; tetap layani dengan solutif."
+      },
+      {
+        id: 29,
+        category: "Kendala Teknis & Aplikasi",
+        title: "Saya sudah transfer kemarin lusa, kenapa masih ditelepon dan dianggap menunggak?",
+        intent: "Nasabah mengklaim sudah membayar namun status di sistem belum ter-update (atau salah rekening tujuan/penipuan).",
+        steps: [
+          "Apresiasi pembayaran yang telah dilakukan nasabah.",
+          "Minta nasabah menyebutkan detail transaksi (tanggal, jam, nominal, dan bank tujuan) serta mengirimkan bukti transfer ke kanal resmi.",
+          "Lakukan pengecekan ke tim Finance/Rekonsiliasi dan tahan penagihan sementara selama proses verifikasi."
+        ],
+        script: "Terima kasih sudah melakukan pembayaran Pak/Bu. Mohon bantu kirimkan foto bukti transfernya ke WhatsApp resmi kami agar segera saya bantu verifikasi ke tim keuangan, sehingga status akun Bapak/Ibu langsung diperbarui.",
+        dont: "Jangan menuduh nasabah berbohong sebelum bukti transfer diperiksa."
+      },
+      {
+        id: 30,
+        category: "Kendala Teknis & Aplikasi",
+        title: "Aplikasinya error terus / tidak bisa dibuka, jadi saya tidak bisa lihat nomor VA pembayaran!",
+        intent: "Kendala teknis pada aplikasi membuat nasabah tidak bisa mengakses kode pembayaran.",
+        steps: [
+          "Bantu solusi cepat dengan mengirimkan nomor Virtual Account (VA) aktif dan rincian tagihan melalui SMS/WhatsApp resmi.",
+          "Jelaskan bahwa pembayaran lewat ATM/Mobile Banking tetap bisa dilakukan tanpa harus membuka aplikasi.",
+          "Pandu nasabah melakukan pembayaran segera setelah kode VA dikirim."
+        ],
+        script: "Mohon maaf atas kendala teknis pada aplikasinya Pak/Bu. Bapak/Ibu tetap bisa membayar lewat ATM atau mobile banking tanpa membuka aplikasi. Saya kirimkan nomor Virtual Account dan total tagihannya sekarang lewat pesan resmi ya, bisa langsung diproses setelah ini?",
+        dont: "Jangan menyuruh nasabah menunggu perbaikan aplikasi jika kode VA sebenarnya sudah tersedia di sistem CRM."
+      },
+      {
+        id: 31,
+        category: "Kendala Teknis & Aplikasi",
+        title: "HP saya hilang / rusak / digadaikan, jadi nomor lama dan aplikasinya tidak bisa diakses.",
+        intent: "Nasabah kehilangan perangkat utama sehingga kesulitan mengakses OTP atau informasi tagihan.",
+        steps: [
+          "Tanyakan nomor baru nasabah yang aktif agar bisa diperbarui di sistem.",
+          "Kirimkan nomor Virtual Account pembayaran ke nomor baru tersebut.",
+          "Arahkan nasabah melakukan pembayaran melalui ATM, minimarket, atau mobile banking di perangkat lain."
+        ],
+        script: "Baik Pak/Bu, saya catat nomor baru Bapak/Ibu agar informasi tagihan tidak terputus. Untuk pembayarannya tidak harus dari HP lama, Bapak/Ibu bisa bayar lewat minimarket atau ATM dengan kode VA yang saya kirimkan ke nomor baru ini sekarang.",
+        dont: "Jangan membiarkan nasabah menjadikan HP hilang sebagai alasan tidak membayar kewajiban."
+      },
+      {
+        id: 32,
+        category: "Kendala Teknis & Aplikasi",
+        title: "Tadi saya coba transfer ke Virtual Account gagal terus / keterangannya VA tidak ditemukan.",
+        intent: "Kode VA mungkin sudah kedaluwarsa (expired) atau nasabah salah memilih menu bank tujuan.",
+        steps: [
+          "Cek status masa aktif Virtual Account nasabah di sistem.",
+          "Generate ulang kode VA baru jika sudah kedaluwarsa, atau pandu pemilihan kode bank yang benar.",
+          "Dampingi nasabah melalui telepon hingga transaksi berhasil."
+        ],
+        script: "Baik Pak/Bu, kemungkinan kode VA sebelumnya sudah melewati batas waktu aktif. Saya buatkan nomor VA baru sekarang dan kirimkan ke pesan Bapak/Ibu. Boleh dicoba kembali sekarang sambil saya bantu pandu di telepon?",
+        dont: "Jangan menyalahkan bank nasabah sebelum mengecek masa aktif VA di sistem."
+      },
+      {
+        id: 33,
+        category: "Kendala Teknis & Aplikasi",
+        title: "Lupa! Saya benar-benar lupa kalau hari ini tanggal jatuh tempo, tidak ada notifikasi masuk.",
+        intent: "Nasabah kooperatif namun lalai mencatat jadwal jatuh tempo.",
+        steps: [
+          "Sampaikan terima kasih atas respons positif dan keterbukaan nasabah.",
+          "Informasikan total tagihan saat ini secara jelas.",
+          "Arahkan pembayaran sesegera mungkin hari ini agar tidak terkena denda keterlambatan hari berikutnya."
+        ],
+        script: "Tidak masalah Pak/Bu, senang sekali Bapak/Ibu langsung merespons. Kebetulan hari ini tepat tanggal jatuh temponya sebesar Rp[Nominal]. Mumpung belum masuk denda keterlambatan besok, apakah bisa langsung dibayarkan siang ini?",
+        dont: "Jangan menyalahkan nasabah karena lupa; fokus pada kemudahan pembayaran hari ini."
+      },
+      {
+        id: 34,
+        category: "Kendala Keuangan & Gaji",
+        title: "Saya lagi di jalan / nyetir motor atau mobil, nanti saja kalau sudah sampai rumah.",
+        intent: "Nasabah sedang berkendara sehingga tidak aman dan tidak fokus untuk bernegosiasi.",
+        steps: [
+          "Utamakan keselamatan nasabah dengan segera mengakhiri percakapan panjang.",
+          "Tanyakan estimasi waktu nasabah tiba di tujuan.",
+          "Jadwalkan panggilan balik tepat 10-15 menit setelah estimasi waktu tiba tersebut."
+        ],
+        script: "Baik Pak/Bu, utamakan keselamatan di jalan dulu. Kira-kira pukul berapa Bapak/Ibu tiba di rumah agar saya hubungi kembali untuk konfirmasi jadwal pembayarannya? Hati-hati di jalan Pak/Bu.",
+        dont: "Jangan memaksa nasabah membuka mobile banking atau mencatat kode VA saat sedang mengemudi."
+      }
+    ];
+
+    // =========================================================================
+    // DATA MATERI INTI DESK COLLECTION
+    // =========================================================================
+    const SUBMODULES_DATA = {
+      bucket: {
+        title: "Siklus Pinjaman & Strategi Bucket Penagihan (DPD)",
+        subtitle: "Setiap tahap keterlambatan memiliki tingkat risiko dan gaya komunikasi yang berbeda.",
+        intro: "DPD (Days Past Due) adalah jumlah hari keterlambatan dihitung sejak tanggal jatuh tempo. Memahami karakter setiap bucket membantu agent menentukan prioritas dan pendekatan negosiasi yang tepat.",
+        items: [
+          {
+            badge: "Pre-Due (H-3 s/d H-1)",
+            title: "Reminder & Preventive Collection",
+            color: "bg-sky-50 border-sky-200 text-sky-900",
+            badgeColor: "bg-sky-600 text-white",
+            focus: "Mengingatkan tanggal jatuh tempo secara ramah sebelum nasabah lupa atau dana terpakai keperluan lain.",
+            approach: "Soft reminder, pastikan nasabah tahu nominal tagihan dan cara bayar (VA/Minimarket)."
+          },
+          {
+            badge: "Bucket 1 (DPD 1 – 7 Hari)",
+            title: "Early Delinquency (Keterlambatan Awal)",
+            color: "bg-blue-50 border-blue-200 text-blue-900",
+            badgeColor: "bg-blue-600 text-white",
+            focus: "Mayoritas keterlambatan di fase ini disebabkan lupa, kendala teknis, atau selisih tanggal gajian 2-5 hari.",
+            approach: "Persuasif, solutif, tekankan agar denda tidak menumpuk dan riwayat skor kredit tetap hijau."
+          },
+          {
+            badge: "Bucket 2 (DPD 8 – 30 Hari)",
+            title: "Mid Delinquency (Mulai Terjadi Hambatan Kas)",
+            color: "bg-amber-50 border-amber-200 text-amber-900",
+            badgeColor: "bg-amber-600 text-white",
+            focus: "Nasabah mulai menunda pembayaran atau mengalami gangguan arus kas. Risiko ingkar janji meningkat.",
+            approach: "Probing mendalam (gali sumber dana alternatif), negosiasi pembayaran parsial jika tidak sanggup penuh, dan kunci SMART PTP."
+          },
+          {
+            badge: "Bucket 3 (DPD 31 – 90 Hari)",
+            title: "Late Delinquency (Risiko Tinggi / Hardcore)",
+            color: "bg-orange-50 border-orange-200 text-orange-900",
+            badgeColor: "bg-orange-600 text-white",
+            focus: "Nasabah cenderung menghindar (uncontacted), mematikan nomor, atau menolak membayar.",
+            approach: "Tegas namun tetap patuh etika, edukasi konsekuensi pelaporan SLIK OJK/FDC, program penyelesaian/keringanan sesuai otorisasi, serta skip tracing."
+          },
+          {
+            badge: "Write-Off / > DPD 90 Hari",
+            title: "Recovery & Final Settlement",
+            color: "bg-rose-50 border-rose-200 text-rose-900",
+            badgeColor: "bg-rose-600 text-white",
+            focus: "Akun macet berat yang membutuhkan penyelesaian akhir atau pelimpahan sesuai ketentuan.",
+            approach: "Fokus pada negosiasi pelunasan pokok/diskon khusus (jika disetujui manajemen) dan penerbitan surat lunas."
+          }
+        ]
+      },
+      callflow: {
+        title: "Anatomi Panggilan & Komunikasi Persuasif",
+        subtitle: "Struktur 5 langkah panggilan efektif agar percakapan terarah, sopan, dan menghasilkan komitmen bayar.",
+        intro: "Panggilan desk collection yang sukses rata-rata berlangsung 2–4 menit dengan alur yang terstruktur. Hindari berdebat panjang tanpa arah.",
+        steps: [
+          {
+            num: "01",
+            name: "Opening & Verifikasi Identitas (15 Detik)",
+            desc: "Sapa nasabah dengan ramah, sebutkan nama agent, nama perusahaan resmi, dan pastikan berbicara dengan pemilik akun (RPC - Right Party Contact) sebelum menyebut detail tagihan.",
+            example: "\"Selamat pagi, bisa bicara dengan Bapak Andi Wijaya? Perkenalkan saya Rina dari bagian layanan penagihan [Nama Perusahaan]...\""
+          },
+          {
+            num: "02",
+            name: "Penyampaian Tujuan & Status Tagihan (20 Detik)",
+            desc: "Sampaikan alasan menelepon secara jelas: status keterlambatan (DPD) dan total kewajiban yang harus diselesaikan.",
+            example: "\"Kami menginformasikan tagihan Bapak telah melewati jatuh tempo 3 hari dengan total Rp1.250.000. Bagaimana rencana pembayarannya hari ini Pak?\""
+          },
+          {
+            num: "03",
+            name: "Probing & Active Listening (45 Detik)",
+            desc: "Dengarkan alasan nasabah tanpa memotong. Ajukan pertanyaan terbuka (Kapan, Berapa, Dari mana sumber dananya) untuk membedakan nasabah yang benar-benar kesulitan vs yang hanya beralasan.",
+            example: "\"Baik Pak, saya catat kendalanya. Untuk tanggal gajian Bapak tepatnya di tanggal berapa, dan berapa nominal yang bisa disiapkan?\""
+          },
+          {
+            num: "04",
+            name: "Handling Objection & Negosiasi Solusi (60 Detik)",
+            desc: "Gunakan pola: Validasi/Empati → Edukasi Konsekuensi → Tawarkan Solusi (bayar penuh hari ini, bayar parsial, atau kunci tanggal gajian).",
+            example: "\"Agar denda harian tidak terus bertambah, bagaimana jika hari ini dibayarkan sebagian dulu Rp500.000 dan sisanya saat gajian tanggal 25?\""
+          },
+          {
+            num: "05",
+            name: "Closing & Konfirmasi Ulang Komitmen (20 Detik)",
+            desc: "Ulangi kesepakatan (tanggal, jam batas transfer, nominal, dan kanal pembayaran) agar tidak ada salah paham, lalu tutup panggilan dengan sopan.",
+            example: "\"Baik Pak Andi, saya konfirmasi ulang komitmen pembayaran sebesar Rp500.000 hari ini sebelum pukul 17.00 WIB melalui VA BCA ya. Terima kasih, selamat beraktivitas.\""
+          }
+        ]
+      },
+      ptp: {
+        title: "Kerangka Negosiasi & Prinsip SMART PTP",
+        subtitle: "PTP (Promise to Pay) bukan sekadar 'iya nanti saya bayar', melainkan komitmen terukur yang bisa ditagih.",
+        intro: "Kualitas seorang desk collector diukur dari rasio Kept PTP (janji bayar yang benar-benar ditepati nasabah), bukan sekadar banyaknya janji palsu yang dicatat di sistem.",
+        smart: [
+          { letter: "S", word: "Specific (Spesifik)", desc: "Jelas metode bayarnya (VA Bank apa atau gerai minimarket) dan jelas sumber dananya." },
+          { letter: "M", word: "Measurable (Terukur Nominalnya)", desc: "Harus ada angka pasti dalam Rupiah (misal: Rp750.000), hindari kata 'seadanya'." },
+          { letter: "A", word: "Achievable (Realistis)", desc: "Sesuai dengan kemampuan kas nasabah saat itu agar tidak berakhir menjadi Broken PTP." },
+          { letter: "R", word: "Relevant (Berhubungan dengan Penyelesaian)", desc: "Membantu mengurangi pokok/denda dan memperbaiki status keterlambatan akun." },
+          { letter: "T", word: "Time-Bound (Batas Waktu Jelas)", desc: "Memiliki tanggal dan jam maksimal pembayaran (contoh: Jumat, 5 Des maksimal pukul 16.00 WIB)." }
+        ],
+        tips: [
+          "Selalu dorong pembayaran hari ini (Sameday PTP) terlebih dahulu sebelum memberikan opsi tanggal besok atau minggu depan.",
+          "Jika nasabah minta waktu 1 minggu, tawar menjadi 2-3 hari dulu atau minta pembayaran parsial hari ini sebagai tanda keseriusan.",
+          "Kirimkan ringkasan kode Virtual Account segera setelah telepon ditutup agar nasabah tidak lupa."
+        ]
+      },
+      compliance: {
+        title: "SOP, Etika Penagihan & Kepatuhan Regulasi (OJK / AFPI)",
+        subtitle: "Kepatuhan adalah harga mati. Pelanggaran etika berakibat sanksi hukum bagi perusahaan dan pemutusan hubungan kerja bagi agent.",
+        intro: "Seluruh aktivitas penagihan desk collection wajib tunduk pada POJK (Peraturan Otoritas Jasa Keuangan) terkait Perlindungan Konsumen serta Pedoman Perilaku AFPI.",
+        dos: [
+          "Menyebutkan nama agent dan nama perusahaan secara jelas di awal panggilan.",
+          "Berkomunikasi dengan bahasa Indonesia yang santun, tegas, tidak merendahkan martabat nasabah.",
+          "Menghubungi nasabah pada jam operasional yang diizinkan (pukul 08.00 – 20.00 waktu setempat nasabah).",
+          "Menjaga kerahasiaan data pribadi dan rincian utang nasabah dari pihak ketiga.",
+          "Mencatat seluruh hasil panggilan (call log) secara jujur dan akurat di sistem."
+        ],
+        donts: [
+          "DILARANG keras menggunakan ancaman kekerasan fisik, teror psikologis, atau kata-kata kasar/SARA.",
+          "DILARANG menyebarkan data pribadi, foto KTP, atau status utang nasabah ke kontak ponsel, grup WhatsApp, maupun media sosial.",
+          "DILARANG menagih pembayaran kepada kontak darurat (Emergency Contact) atau rekan kerja nasabah.",
+          "DILARANG menyamar sebagai aparat penegak hukum (Polisi, Jaksa, Hakim, atau Pengadilan).",
+          "DILARANG meminta nasabah mentransfer pembayaran ke rekening pribadi agent."
+        ]
+      },
+      glossary: {
+        title: "Glosarium Istilah Operasional Desk Collection",
+        subtitle: "Kamus istilah harian yang wajib dipahami agent di lantai operasional.",
+        terms: [
+          { term: "DPD (Days Past Due)", def: "Jumlah hari keterlambatan pembayaran dihitung sejak tanggal jatuh tempo tagihan." },
+          { term: "PTP (Promise to Pay)", def: "Janji bayar yang diberikan nasabah dengan tanggal dan nominal tertentu." },
+          { term: "Kept PTP", def: "Status ketika nasabah benar-benar merealisasikan pembayaran sesuai janji bayarnya." },
+          { term: "Broken PTP", def: "Status ketika nasabah ingkar janji / tidak membayar melewati tanggal komitmen PTP." },
+          { term: "RPC (Right Party Contact)", def: "Panggilan berhasil terhubung langsung dengan nasabah pemilik akun yang bersangkutan." },
+          { term: "TPC (Third Party Contact)", def: "Panggilan dijawab oleh pihak ketiga (keluarga, rekan, atau kontak darurat), bukan nasabah langsung." },
+          { term: "WPC (Wrong Party Contact)", def: "Nomor yang dihubungi ternyata salah sambung atau sudah berganti pemilik." },
+          { term: "Bucket", def: "Pengelompokan akun nasabah berdasarkan rentang hari keterlambatan (misal: Bucket 1-7, Bucket 8-30)." },
+          { term: "Skip Tracing", def: "Proses penelusuran informasi kontak alternatif yang sah ketika nomor utama nasabah tidak aktif." },
+          { term: "Waiver / Diskon Denda", def: "Program pengurangan atau penghapusan sebagian denda/bunga sesuai otorisasi manajemen untuk mempercepat pelunasan." },
+          { term: "Restructuring (Restrukturisasi)", def: "Penataan ulang skema pinjaman (seperti perpanjangan tenor) bagi nasabah yang mengalami kesulitan finansial berat namun kooperatif." },
+          { term: "SLIK OJK / FDC", def: "Sistem layanan informasi keuangan / pusat data fintech yang mencatat riwayat kelancaran kredit nasabah secara nasional." }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // DATA KUIS STUDI KASUS (10 SOAL)
+    // =========================================================================
+    const QUIZ_QUESTIONS = [
+      {
+        q: "Nasabah berkata: 'Saya baru gajian tanggal 28 nanti, sekarang belum ada uang.' Apa respons terbaik agent sesuai prinsip SMART PTP?",
+        options: [
+          "Baik Pak, nanti kalau sudah gajian segera dibayar ya, terima kasih.",
+          "Baik Pak, saya catat gajian tanggal 28. Untuk pencatatan resmi, berapa nominal yang siap dibayarkan di tanggal 28 tersebut dan melalui bank apa?",
+          "Tidak bisa Pak, aturan di sini harus bayar hari ini juga kalau tidak nama Bapak kami sebarkan.",
+          "Ya sudah nanti tanggal 28 saya telepon lagi saja."
+        ],
+        correct: 1,
+        explanation: "PTP yang valid harus spesifik (metode bayar), terukur (nominal pasti), dan memiliki batas waktu jelas (tanggal 28)."
+      },
+      {
+        q: "Saat Anda menelepon nomor kontak darurat (Emergency Contact), pihak yang mengangkat bertanya: 'Memangnya dia punya utang berapa di tempat Anda?' Bagaimana sikap agent yang sesuai SOP?",
+        options: [
+          "Menyebutkan nominal utang agar kontak darurat membantu menagih.",
+          "Meminta kontak darurat membayarkan setengah tagihan nasabah dulu.",
+          "Menjaga kerahasiaan nominal utang nasabah dan hanya menitipkan pesan agar nasabah menghubungi perusahaan.",
+          "Mengancam kontak darurat akan ikut dilaporkan ke OJK jika tidak memberi tahu keberadaan nasabah."
+        ],
+        correct: 2,
+        explanation: "Sesuai aturan OJK/AFPI, detail utang adalah data pribadi nasabah yang dilarang dibocorkan kepada pihak ketiga/kontak darurat."
+      },
+      {
+        q: "Apa yang dimaksud dengan status panggilan 'RPC' dalam laporan desk collection?",
+        options: [
+          "Repeated Phone Call (Panggilan berulang kali)",
+          "Right Party Contact (Terhubung langsung dengan nasabah pemilik akun)",
+          "Rejected Phone Call (Panggilan ditolak nasabah)",
+          "Recovery Payment Confirmation (Konfirmasi pelunasan)"
+        ],
+        correct: 1,
+        explanation: "RPC adalah Right Party Contact, yaitu kondisi ketika agent berhasil berbicara langsung dengan nasabah yang bersangkutan."
+      },
+      {
+        q: "Nasabah marah-marah dan berkata: 'Bunga kalian mencekik, saya tidak mau bayar dan akan lapor polisi!' Langkah pertama yang tepat dilakukan agent adalah...",
+        options: [
+          "Membalas dengan nada tinggi agar nasabah tidak meremehkan agent.",
+          "Langsung menutup telepon tanpa pamit.",
+          "Tetap tenang, dengarkan keluhan tanpa memotong, lalu jelaskan secara profesional bahwa perusahaan beroperasi sesuai regulasi dan kontrak awal.",
+          "Mengalah dan langsung menjanjikan penghapusan seluruh bunga tanpa izin atasan."
+        ],
+        correct: 2,
+        explanation: "Mengendalikan emosi, mendengarkan secara aktif, dan tetap berpegang pada koridor hukum/SOP adalah kunci menghadapi nasabah emosional."
+      },
+      {
+        q: "Manakah di bawah ini yang termasuk PELANGGARAN BERAT etika penagihan desk collection?",
+        options: [
+          "Menelepon nasabah pada pukul 10.00 pagi untuk mengingatkan jatuh tempo.",
+          "Mengirimkan nomor Virtual Account resmi perusahaan melalui WhatsApp.",
+          "Meminta nasabah mentransfer dana pelunasan ke rekening pribadi agent agar lebih cepat diproses.",
+          "Menawarkan pembayaran parsial saat nasabah mengaku gajinya dipotong."
+        ],
+        correct: 2,
+        explanation: "Pembayaran wajib masuk ke kanal resmi perusahaan (Virtual Account). Meminta transfer ke rekening pribadi adalah pelanggaran berat (fraud)."
+      },
+      {
+        q: "Nasabah mengklaim tidak pernah mengajukan pinjaman dan merasa KTP-nya disalahgunakan orang lain (Fraud). Apa tindakan agent?",
+        options: [
+          "Tetap memaksa nasabah membayar karena KTP-nya terdaftar di sistem.",
+          "Mencatat laporan dugaan penyalahgunaan data dan mengarahkan nasabah melapor resmi ke CS/tim investigasi dengan bukti pendukung sesuai SOP.",
+          "Memarahi nasabah karena ceroboh menjaga foto KTP.",
+          "Menghapus akun nasabah secara sepihak saat itu juga."
+        ],
+        correct: 1,
+        explanation: "Indikasi pencurian identitas harus ditangani melalui jalur investigasi fraud resmi agar nasabah yang menjadi korban terlindungi."
+      },
+      {
+        q: "Apa batasan jam komunikasi penagihan yang sesuai dengan pedoman regulasi OJK/AFPI?",
+        options: [
+          "Bebas 24 jam selama nomor nasabah aktif.",
+          "Pukul 06.00 hingga 22.00 WIB.",
+          "Pukul 08.00 hingga 20.00 waktu setempat nasabah.",
+          "Hanya pada jam kerja pukul 09.00 hingga 15.00 WIB."
+        ],
+        correct: 2,
+        explanation: "Pedoman perilaku penagihan menetapkan waktu komunikasi yang wajar yaitu pukul 08.00 sampai dengan 20.00 waktu setempat nasabah."
+      },
+      {
+        q: "Nasabah mengangkat telepon sambil berkata: 'Maaf saya lagi nyetir motor di jalan raya.' Bagaimana respons terbaik agent?",
+        options: [
+          "Meminta nasabah menepi sekarang juga untuk mendengarkan rincian denda.",
+          "Tetap membacakan skrip lengkap selama 3 menit sambil nasabah menyetir.",
+          "Mengutamakan keselamatan nasabah, menanyakan estimasi tiba di tujuan, dan menjadwalkan telepon ulang setelah nasabah sampai.",
+          "Mencatat nasabah sebagai 'Refuse to Pay' (Menolak Bayar)."
+        ],
+        correct: 2,
+        explanation: "Keselamatan nasabah adalah prioritas. Menjadwalkan ulang panggilan setelah nasabah tiba meningkatkan peluang negosiasi yang efektif."
+      }
+    ];
+
+    // =========================================================================
+    // STATE MANAGEMENT (LOCALSTORAGE)
+    // =========================================================================
+    const STORAGE_KEY = 'dc_learning_hub_v1';
+    let appState = {
+      learnedObjections: [],
+      readModules: [],
+      bestQuizScore: null,
+      lastQuizCount: 0
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          appState = { ...appState, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.error('Gagal memuat state:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (e) {
+        console.error('Gagal menyimpan state:', e);
+      }
+      updateProgressUI();
+    }
+
+    // =========================================================================
+    // UI UPDATES & PROGRESS TRACKING
+    // =========================================================================
+    function updateProgressUI() {
+      const learnedCount = appState.learnedObjections.length;
+      const totalObj = OBJECTIONS_DATA.length;
+      const readModCount = appState.readModules.length;
+      const totalMod = Object.keys(SUBMODULES_DATA).length;
+
+      // Hitung progres gabungan (bobot: 34 objeksi + 5 modul)
+      const totalItems = totalObj + totalMod;
+      const completedItems = learnedCount + readModCount;
+      const overallPct = Math.round((completedItems / totalItems) * 100);
+
+      // Sidebar & Mobile Badge
+      document.getElementById('sidebar-pct').textContent = `${overallPct}%`;
+      document.getElementById('sidebar-bar').style.width = `${overallPct}%`;
+      document.getElementById('sidebar-subtext').textContent = `${learnedCount} dari ${totalObj} Objeksi dikuasai`;
+      document.getElementById('mobile-progress-badge').textContent = `${learnedCount}/${totalObj} Objeksi`;
+
+      // Dashboard Cards
+      document.getElementById('stat-obj-count').textContent = learnedCount;
+      document.getElementById('stat-obj-bar').style.width = `${Math.round((learnedCount / totalObj) * 100)}%`;
+
+      document.getElementById('stat-mod-count').textContent = readModCount;
+      document.getElementById('stat-mod-bar').style.width = `${Math.round((readModCount / totalMod) * 100)}%`;
+
+      if (appState.bestQuizScore !== null) {
+        document.getElementById('stat-quiz-score').textContent = `${appState.bestQuizScore}%`;
+        document.getElementById('stat-quiz-label').textContent = appState.bestQuizScore >= 80 ? 'Lulus Standar' : 'Perlu Latihan Lagi';
+      } else {
+        document.getElementById('stat-quiz-score').textContent = '-';
+        document.getElementById('stat-quiz-label').textContent = 'Belum ada riwayat';
+      }
+
+      const summaryEl = document.getElementById('obj-learned-summary');
+      if (summaryEl) summaryEl.textContent = `${learnedCount}/${totalObj} Dikuasai`;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('translate-y-[-150%]', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+      setTimeout(() => {
+        toast.classList.add('translate-y-[-150%]', 'opacity-0');
+        toast.classList.remove('translate-y-0', 'opacity-100');
+      }, 2400);
+    }
+
+    // =========================================================================
+    // NAVIGATION TABS
+    // =========================================================================
+    let currentTab = 'dashboard';
+
+    function switchTab(tabName) {
+      currentTab = tabName;
+      document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      // Desktop Nav Styling
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('data-nav') === tabName;
+        if (isMatch) {
+          btn.classList.add('bg-blue-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-300', 'hover:bg-slate-800/70');
+        } else {
+          btn.classList.remove('bg-blue-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-300', 'hover:bg-slate-800/70');
+        }
+      });
+
+      // Mobile Nav Styling
+      document.querySelectorAll('.mob-nav-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('data-nav') === tabName;
+        if (isMatch) {
+          btn.classList.add('text-blue-600', 'bg-blue-50');
+          btn.classList.remove('text-slate-500');
+        } else {
+          btn.classList.remove('text-blue-600', 'bg-blue-50');
+          btn.classList.add('text-slate-500');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // GLOBAL SEARCH (DASHBOARD)
+    // =========================================================================
+    function handleGlobalSearch(query) {
+      const container = document.getElementById('global-search-results');
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        container.classList.add('hidden');
+        container.innerHTML = '';
+        return;
+      }
+
+      const matchedObj = OBJECTIONS_DATA.filter(o =>
+        o.title.toLowerCase().includes(q) ||
+        o.category.toLowerCase().includes(q) ||
+        o.script.toLowerCase().includes(q) ||
+        String(o.id) === q
+      ).slice(0, 6);
+
+      const matchedTerms = SUBMODULES_DATA.glossary.terms.filter(t =>
+        t.term.toLowerCase().includes(q) || t.def.toLowerCase().includes(q)
+      ).slice(0, 3);
+
+      if (matchedObj.length === 0 && matchedTerms.length === 0) {
+        container.classList.remove('hidden');
+        container.innerHTML = `<p class="text-xs text-slate-500 py-2">Tidak ditemukan hasil untuk "<strong>${escapeHtml(query)}</strong>".</p>`;
+        return;
+      }
+
+      let html = '';
+      matchedObj.forEach(item => {
+        html += `
+          <div onclick="openObjectionModal(${item.id})" class="cursor-pointer p-3 rounded-xl bg-slate-50 hover:bg-blue-50 border border-slate-200/80 transition flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold text-blue-600">OBJEKSI #${String(item.id).padStart(2, '0')} • ${item.category}</span>
+              <p class="text-xs sm:text-sm font-semibold text-slate-800 line-clamp-1">"${item.title}"</p>
+            </div>
+            <span class="text-xs text-blue-600 font-semibold shrink-0">Buka →</span>
+          </div>
+        `;
+      });
+
+      matchedTerms.forEach(t => {
+        html += `
+          <div onclick="switchTab('modules'); selectSubModule('glossary')" class="cursor-pointer p-3 rounded-xl bg-indigo-50/60 hover:bg-indigo-100/70 border border-indigo-100 transition">
+            <span class="text-[11px] font-bold text-indigo-600">GLOSARIUM ISTILAH</span>
+            <p class="text-xs font-bold text-slate-900">${t.term}</p>
+            <p class="text-xs text-slate-600 line-clamp-1">${t.def}</p>
+          </div>
+        `;
+      });
+
+      container.classList.remove('hidden');
+      container.innerHTML = html;
+    }
+
+    // =========================================================================
+    // 34 HANDLING OBJECTION CATALOG & FLASHCARD
+    // =========================================================================
+    let selectedCategory = 'Semua';
+    let currentObjMode = 'list';
+    let flashcardIndex = 0;
+    let activeModalObjId = null;
+
+    function initCategories() {
+      const cats = ['Semua', ...new Set(OBJECTIONS_DATA.map(o => o.category))];
+      const pillContainer = document.getElementById('category-pills');
+      pillContainer.innerHTML = cats.map(cat => `
+        <button onclick="selectCategory('${cat}')" data-cat="${cat}" class="cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition ${cat === selectedCategory ? 'bg-blue-600 text-white border-blue-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'}">
+          ${cat}
+        </button>
+      `).join('');
+    }
+
+    function selectCategory(cat) {
+      selectedCategory = cat;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        if (btn.getAttribute('data-cat') === cat) {
+          btn.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition bg-blue-600 text-white border-blue-600';
+        } else {
+          btn.className = 'cat-pill px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap border transition bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+        }
+      });
+      flashcardIndex = 0;
+      renderObjections();
+    }
+
+    function getFilteredObjections() {
+      const q = (document.getElementById('obj-search')?.value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('obj-status-filter')?.value || 'all';
+
+      return OBJECTIONS_DATA.filter(item => {
+        const matchCat = selectedCategory === 'Semua' || item.category === selectedCategory;
+        const isLearned = appState.learnedObjections.includes(item.id);
+        const matchStatus = statusFilter === 'all' ||
+          (statusFilter === 'learned' && isLearned) ||
+          (statusFilter === 'unlearned' && !isLearned);
+        const matchQuery = !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.intent.toLowerCase().includes(q) ||
+          item.script.toLowerCase().includes(q) ||
+          String(item.id) === q;
+
+        return matchCat && matchStatus && matchQuery;
+      });
+    }
+
+    function renderObjections() {
+      const filtered = getFilteredObjections();
+      document.getElementById('obj-result-count').textContent = `Menampilkan ${filtered.length} dari 34 skenario`;
+
+      const grid = document.getElementById('objections-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `
+          <div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center">
+            <p class="text-sm font-semibold text-slate-700">Tidak ada skenario yang cocok dengan filter Anda.</p>
+            <button onclick="resetObjFilters()" class="mt-3 px-4 py-2 bg-blue-600 text-white text-xs font-semibold rounded-xl">Reset Filter</button>
+          </div>
+        `;
+      } else {
+        grid.innerHTML = filtered.map(item => {
+          const isLearned = appState.learnedObjections.includes(item.id);
+          return `
+            <div onclick="openObjectionModal(${item.id})" class="cursor-pointer group bg-white p-5 rounded-2xl border ${isLearned ? 'border-emerald-200 bg-emerald-50/10' : 'border-slate-200'} hover:border-blue-400 hover:shadow-md transition flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2.5">
+                  <span class="inline-flex items-center gap-1.5 text-xs font-bold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-lg">
+                    #${String(item.id).padStart(2, '0')}
+                  </span>
+                  <span class="text-[11px] font-medium text-slate-500 truncate">${item.category}</span>
+                  ${isLearned
+                    ? '<span class="ml-auto shrink-0 inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">✓ Dipahami</span>'
+                    : '<span class="ml-auto shrink-0 text-[11px] font-medium text-slate-400 bg-slate-100 px-2.5 py-0.5 rounded-full">Belum</span>'
+                  }
+                </div>
+                <h4 class="font-bold text-slate-900 text-sm sm:text-base leading-snug group-hover:text-blue-600 transition">
+                  "${item.title}"
+                </h4>
+                <p class="text-xs text-slate-500 mt-2 line-clamp-2">${item.intent}</p>
+              </div>
+              <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-blue-600">
+                <span>Lihat Skrip & Strategi</span>
+                <span class="group-hover:translate-x-1 transition-transform">→</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      renderFlashcard();
+    }
+
+    function resetObjFilters() {
+      document.getElementById('obj-search').value = '';
+      document.getElementById('obj-status-filter').value = 'all';
+      selectCategory('Semua');
+    }
+
+    function setObjectionMode(mode) {
+      currentObjMode = mode;
+      const listView = document.getElementById('objections-list-view');
+      const flashView = document.getElementById('objections-flashcard-view');
+      const listBtn = document.getElementById('mode-list-btn');
+      const flashBtn = document.getElementById('mode-flash-btn');
+
+      if (mode === 'list') {
+        listView.classList.remove('hidden');
+        flashView.classList.add('hidden');
+        listBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+        flashBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+      } else {
+        listView.classList.add('hidden');
+        flashView.classList.remove('hidden');
+        flashBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm transition';
+        listBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900 transition';
+        renderFlashcard();
+      }
+    }
+
+    function renderFlashcard() {
+      const list = getFilteredObjections();
+      if (list.length === 0) return;
+      if (flashcardIndex >= list.length) flashcardIndex = 0;
+      if (flashcardIndex < 0) flashcardIndex = list.length - 1;
+
+      const item = list[flashcardIndex];
+      const isLearned = appState.learnedObjections.includes(item.id);
+
+      document.getElementById('fc-counter').textContent = `Kartu ${flashcardIndex + 1} dari ${list.length}`;
+      document.getElementById('fc-category').textContent = item.category;
+      document.getElementById('fc-number').textContent = `OBJEKSI #${String(item.id).padStart(2, '0')}`;
+      document.getElementById('fc-title').textContent = `"${item.title}"`;
+      document.getElementById('fc-intent').textContent = item.intent;
+      document.getElementById('fc-script').textContent = `"${item.script}"`;
+      document.getElementById('fc-dont').textContent = item.dont;
+
+      document.getElementById('fc-hidden-prompt').classList.remove('hidden');
+      document.getElementById('fc-answer').classList.add('hidden');
+
+      const pill = document.getElementById('fc-status-pill');
+      const btn = document.getElementById('fc-toggle-learned');
+      if (isLearned) {
+        pill.textContent = '✓ Sudah Dipahami';
+        pill.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-semibold';
+        btn.textContent = '✓ Sudah Dipahami';
+        btn.className = 'px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 transition';
+      } else {
+        pill.textContent = 'Belum Dipahami';
+        pill.className = 'text-xs px-2.5 py-0.5 rounded-full bg-white/10 text-slate-200';
+        btn.textContent = 'Tandai Sudah Dipahami';
+        btn.className = 'px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 transition';
+      }
+    }
+
+    function revealFlashcard() {
+      document.getElementById('fc-hidden-prompt').classList.add('hidden');
+      document.getElementById('fc-answer').classList.remove('hidden');
+    }
+
+    function nextFlashcard() {
+      flashcardIndex++;
+      renderFlashcard();
+    }
+
+    function prevFlashcard() {
+      flashcardIndex--;
+      renderFlashcard();
+    }
+
+    function toggleCurrentFlashcardLearned() {
+      const list = getFilteredObjections();
+      if (!list.length) return;
+      const item = list[flashcardIndex];
+      toggleObjectionLearned(item.id);
+      renderFlashcard();
+    }
+
+    // =========================================================================
+    // MODAL DETAIL OBJECTION
+    // =========================================================================
+    function openObjectionModal(id) {
+      const item = OBJECTIONS_DATA.find(o => o.id === id);
+      if (!item) return;
+      activeModalObjId = id;
+
+      document.getElementById('modal-num').textContent = `#${String(item.id).padStart(2, '0')}`;
+      document.getElementById('modal-cat').textContent = item.category;
+      document.getElementById('modal-title').textContent = `"${item.title}"`;
+      document.getElementById('modal-intent').textContent = item.intent;
+      document.getElementById('modal-script').textContent = `"${item.script}"`;
+      document.getElementById('modal-dont').textContent = item.dont;
+
+      document.getElementById('modal-steps').innerHTML = item.steps.map(s => `<li class="leading-relaxed">${s}</li>`).join('');
+
+      updateModalLearnBtn();
+      const modal = document.getElementById('objection-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeObjectionModal() {
+      const modal = document.getElementById('objection-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      activeModalObjId = null;
+    }
+
+    function updateModalLearnBtn() {
+      if (!activeModalObjId) return;
+      const isLearned = appState.learnedObjections.includes(activeModalObjId);
+      const btn = document.getElementById('modal-learn-btn');
+      if (isLearned) {
+        btn.textContent = '✓ Sudah Dipahami (Klik untuk Batal)';
+        btn.className = 'px-5 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white transition shadow-sm';
+      } else {
+        btn.textContent = 'Tandai Sudah Dipahami';
+        btn.className = 'px-5 py-2.5 rounded-xl text-xs font-bold bg-blue-600 hover:bg-blue-700 text-white transition shadow-sm';
+      }
+    }
+
+    function toggleModalLearned() {
+      if (!activeModalObjId) return;
+      toggleObjectionLearned(activeModalObjId);
+      updateModalLearnBtn();
+    }
+
+    function toggleObjectionLearned(id) {
+      const idx = appState.learnedObjections.indexOf(id);
+      if (idx === -1) {
+        appState.learnedObjections.push(id);
+        showToast(`Objeksi #${String(id).padStart(2, '0')} ditandai sudah dipahami!`);
+      } else {
+        appState.learnedObjections.splice(idx, 1);
+        showToast(`Status Objeksi #${String(id).padStart(2, '0')} dikembalikan ke belum dipahami.`);
+      }
+      saveState();
+      renderObjections();
+    }
+
+    function copyModalScript() {
+      const text = document.getElementById('modal-script').textContent;
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('Skrip respons berhasil disalin!');
+      } catch (err) {
+        showToast('Gagal menyalin teks.');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // MATERI INTI SUB-MODULES
+    // =========================================================================
+    let activeSubModule = 'bucket';
+
+    function selectSubModule(key) {
+      activeSubModule = key;
+
+      // Update button styles
+      document.querySelectorAll('.submod-btn').forEach(btn => {
+        const isMatch = btn.getAttribute('data-submod') === key;
+        if (isMatch) {
+          btn.className = 'submod-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-navy-900 text-white shadow-sm';
+        } else {
+          btn.className = 'submod-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+        }
+      });
+
+      const data = SUBMODULES_DATA[key];
+      const container = document.getElementById('submodule-content');
+      const isRead = appState.readModules.includes(key);
+
+      let bodyHtml = `
+        <div class="border-b border-slate-100 pb-5 mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <h3 class="text-lg sm:text-xl font-extrabold text-slate-900">${data.title}</h3>
+            <p class="text-xs sm:text-sm text-slate-500 mt-1">${data.subtitle}</p>
+          </div>
+          <button onclick="toggleModuleRead('${key}')" class="self-start shrink-0 px-4 py-2 rounded-xl text-xs font-bold transition ${isRead ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-blue-600 text-white hover:bg-blue-700'}">
+            ${isRead ? '✓ Modul Selesai Dibaca' : 'Tandai Selesai Dibaca'}
+          </button>
+        </div>
+      `;
+
+      if (data.intro) {
+        bodyHtml += `<p class="text-sm text-slate-700 leading-relaxed mb-6 bg-slate-50 p-4 rounded-xl border border-slate-200/80">${data.intro}</p>`;
+      }
+
+      if (key === 'bucket') {
+        bodyHtml += `<div class="space-y-4">`;
+        data.items.forEach(b => {
+          bodyHtml += `
+            <div class="p-4 sm:p-5 rounded-xl border ${b.color}">
+              <div class="flex flex-wrap items-center gap-2.5 mb-2">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold ${b.badgeColor}">${b.badge}</span>
+                <h4 class="font-bold text-base">${b.title}</h4>
+              </div>
+              <p class="text-xs sm:text-sm mb-1.5"><strong>Karakteristik:</strong> ${b.focus}</p>
+              <p class="text-xs sm:text-sm"><strong>Pendekatan Agent:</strong> ${b.approach}</p>
+            </div>
+          `;
+        });
+        bodyHtml += `</div>`;
+      } else if (key === 'callflow') {
+        bodyHtml += `<div class="space-y-4">`;
+        data.steps.forEach(s => {
+          bodyHtml += `
+            <div class="p-4 sm:p-5 rounded-xl border border-slate-200 bg-white flex items-start gap-4">
+              <div class="w-10 h-10 rounded-xl bg-navy-900 text-white font-extrabold text-sm flex items-center justify-center shrink-0">
+                ${s.num}
+              </div>
+              <div class="space-y-1.5">
+                <h4 class="font-bold text-slate-900 text-sm sm:text-base">${s.name}</h4>
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${s.desc}</p>
+                <div class="p-3 rounded-lg bg-blue-50/70 border border-blue-100 text-xs text-blue-950 italic">
+                  ${s.example}
+                </div>
+              </div>
+            </div>
+          `;
+        });
+        bodyHtml += `</div>`;
+      } else if (key === 'ptp') {
+        bodyHtml += `
+          <div class="grid grid-cols-1 sm:grid-cols-5 gap-3 mb-6">
+            ${data.smart.map(s => `
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <div class="w-9 h-9 rounded-lg bg-blue-600 text-white font-extrabold text-lg flex items-center justify-center mb-2.5">${s.letter}</div>
+                <h4 class="font-bold text-slate-900 text-sm">${s.word}</h4>
+                <p class="text-xs text-slate-600 mt-1 leading-relaxed">${s.desc}</p>
+              </div>
+            `).join('')}
+          </div>
+          <div class="p-5 rounded-xl bg-amber-50 border border-amber-200">
+            <h4 class="font-bold text-amber-900 text-sm mb-2">Tips Praktis Mengunci Komitmen PTP:</h4>
+            <ul class="list-disc list-inside space-y-1.5 text-xs sm:text-sm text-amber-950">
+              ${data.tips.map(t => `<li>${t}</li>`).join('')}
+            </ul>
+          </div>
+        `;
+      } else if (key === 'compliance') {
+        bodyHtml += `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div class="p-5 rounded-xl bg-emerald-50/70 border border-emerald-200">
+              <h4 class="font-bold text-emerald-900 text-sm sm:text-base mb-3 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs">✓</span>
+                Wajib Dilakukan (DO)
+              </h4>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-emerald-950">
+                ${data.dos.map(d => `<li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span><span>${d}</span></li>`).join('')}
+              </ul>
+            </div>
+            <div class="p-5 rounded-xl bg-rose-50/70 border border-rose-200">
+              <h4 class="font-bold text-rose-900 text-sm sm:text-base mb-3 flex items-center gap-2">
+                <span class="w-6 h-6 rounded-full bg-rose-600 text-white flex items-center justify-center text-xs">✕</span>
+                Dilarang Keras (DON'T)
+              </h4>
+              <ul class="space-y-2.5 text-xs sm:text-sm text-rose-950">
+                ${data.donts.map(d => `<li class="flex items-start gap-2"><span class="text-rose-600 font-bold">•</span><span>${d}</span></li>`).join('')}
+              </ul>
+            </div>
+          </div>
+        `;
+      } else if (key === 'glossary') {
+        bodyHtml += `
+          <div class="mb-4">
+            <input type="text" oninput="filterGlossary(this.value)" placeholder="Cari istilah... (misal: PTP, RPC, Waiver, SLIK)" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <div id="glossary-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            ${data.terms.map(t => `
+              <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+                <h4 class="font-bold text-blue-900 text-sm">${t.term}</h4>
+                <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${t.def}</p>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      container.innerHTML = bodyHtml;
+    }
+
+    function filterGlossary(query) {
+      const q = query.trim().toLowerCase();
+      const filtered = SUBMODULES_DATA.glossary.terms.filter(t =>
+        t.term.toLowerCase().includes(q) || t.def.toLowerCase().includes(q)
+      );
+      document.getElementById('glossary-list').innerHTML = filtered.map(t => `
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h4 class="font-bold text-blue-900 text-sm">${t.term}</h4>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">${t.def}</p>
+        </div>
+      `).join('');
+    }
+
+    function toggleModuleRead(key) {
+      const idx = appState.readModules.indexOf(key);
+      if (idx === -1) {
+        appState.readModules.push(key);
+        showToast('Modul ditandai selesai dibaca!');
+      } else {
+        appState.readModules.splice(idx, 1);
+      }
+      saveState();
+      selectSubModule(key);
+    }
+
+    // =========================================================================
+    // SIMULASI & KUIS INTERAKTIF
+    // =========================================================================
+    let quizState = {
+      currentIndex: 0,
+      score: 0,
+      selectedOption: null,
+      isAnswered: false,
+      isFinished: false
+    };
+
+    function startQuiz() {
+      quizState = {
+        currentIndex: 0,
+        score: 0,
+        selectedOption: null,
+        isAnswered: false,
+        isFinished: false
+      };
+      renderQuiz();
+    }
+
+    function renderQuiz() {
+      const container = document.getElementById('quiz-container');
+      const total = QUIZ_QUESTIONS.length;
+
+      if (quizState.isFinished) {
+        const pct = Math.round((quizState.score / total) * 100);
+        const passed = pct >= 80;
+        container.innerHTML = `
+          <div class="text-center max-w-lg mx-auto py-6">
+            <div class="w-20 h-20 rounded-full mx-auto flex items-center justify-center text-2xl font-extrabold mb-4 ${passed ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">
+              ${pct}%
+            </div>
+            <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900">
+              ${passed ? 'Selamat! Anda Lulus Evaluasi Training' : 'Terus Berlatih, Skor Belum Mencapai 80%'}
+            </h3>
+            <p class="text-sm text-slate-600 mt-2">
+              Anda menjawab benar <strong>${quizState.score}</strong> dari <strong>${total}</strong> studi kasus penagihan desk collection.
+            </p>
+            <div class="mt-6 flex flex-wrap justify-center gap-3">
+              <button onclick="startQuiz()" class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white text-xs sm:text-sm font-semibold rounded-xl shadow transition">
+                Coba Kuis Lagi
+              </button>
+              <button onclick="switchTab('objections')" class="px-5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold rounded-xl transition">
+                Review 34 Objection
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      const item = QUIZ_QUESTIONS[quizState.currentIndex];
+      const progressPct = Math.round(((quizState.currentIndex + 1) / total) * 100);
+
+      let optionsHtml = item.options.map((opt, idx) => {
+        let btnClass = 'border-slate-200 hover:border-blue-400 hover:bg-blue-50/40 text-slate-800';
+        let badge = String.fromCharCode(65 + idx);
+
+        if (quizState.isAnswered) {
+          if (idx === item.correct) {
+            btnClass = 'border-emerald-500 bg-emerald-50 text-emerald-950 font-semibold';
+          } else if (idx === quizState.selectedOption) {
+            btnClass = 'border-rose-500 bg-rose-50 text-rose-950';
+          } else {
+            btnClass = 'border-slate-200 opacity-60 text-slate-500';
+          }
+        }
+
+        return `
+          <button onclick="selectQuizOption(${idx})" ${quizState.isAnswered ? 'disabled' : ''} class="w-full text-left p-4 rounded-xl border-2 transition flex items-start gap-3.5 ${btnClass}">
+            <span class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">${badge}</span>
+            <span class="text-xs sm:text-sm leading-relaxed">${opt}</span>
+          </button>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="max-w-3xl mx-auto">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-500 mb-2">
+            <span>Pertanyaan ${quizState.currentIndex + 1} dari ${total}</span>
+            <span>Skor Sementara: ${quizState.score}</span>
+          </div>
+          <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden mb-6">
+            <div class="h-full bg-blue-600 transition-all duration-300" style="width: ${progressPct}%"></div>
+          </div>
+
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 leading-snug mb-5">
+            ${item.q}
+          </h3>
+
+          <div class="space-y-3">
+            ${optionsHtml}
+          </div>
+
+          ${quizState.isAnswered ? `
+            <div class="mt-5 p-4 rounded-xl ${quizState.selectedOption === item.correct ? 'bg-emerald-50 border border-emerald-200 text-emerald-950' : 'bg-amber-50 border border-amber-200 text-amber-950'}">
+              <p class="text-xs font-bold uppercase tracking-wider mb-1">
+                ${quizState.selectedOption === item.correct ? '✓ Jawaban Tepat!' : '✕ Kurang Tepat'}
+              </p>
+              <p class="text-xs sm:text-sm leading-relaxed">${item.explanation}</p>
+            </div>
+            <div class="mt-5 flex justify-end">
+              <button onclick="nextQuizQuestion()" class="px-5 py-2.5 bg-navy-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold rounded-xl shadow transition">
+                ${quizState.currentIndex + 1 < total ? 'Soal Berikutnya →' : 'Lihat Hasil Akhir'}
+              </button>
+            </div>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function selectQuizOption(idx) {
+      if (quizState.isAnswered) return;
+      quizState.selectedOption = idx;
+      quizState.isAnswered = true;
+      if (idx === QUIZ_QUESTIONS[quizState.currentIndex].correct) {
+        quizState.score++;
+      }
+      renderQuiz();
+    }
+
+    function nextQuizQuestion() {
+      if (quizState.currentIndex + 1 < QUIZ_QUESTIONS.length) {
+        quizState.currentIndex++;
+        quizState.selectedOption = null;
+        quizState.isAnswered = false;
+      } else {
+        quizState.isFinished = true;
+        const pct = Math.round((quizState.score / QUIZ_QUESTIONS.length) * 100);
+        if (appState.bestQuizScore === null || pct > appState.bestQuizScore) {
+          appState.bestQuizScore = pct;
+        }
+        saveState();
+      }
+      renderQuiz();
+    }
+
+    // =========================================================================
+    // RESET MODAL & HELPERS
+    // =========================================================================
+    function openResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeResetModal() {
+      const m = document.getElementById('reset-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function confirmResetProgress() {
+      appState = { learnedObjections: [], readModules: [], bestQuizScore: null, lastQuizCount: 0 };
+      saveState();
+      renderObjections();
+      selectSubModule(activeSubModule);
+      closeResetModal();
+      showToast('Seluruh progres belajar telah direset.');
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    // =========================================================================
+    // INITIALIZE APP
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      initCategories();
+      renderObjections();
+      selectSubModule('bucket');
+      startQuiz();
+      switchTab('dashboard');
+      updateProgressUI();
+    });
+  </script>
+</body>
+</html>
